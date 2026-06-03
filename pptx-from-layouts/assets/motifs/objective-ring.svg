@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" role="img" aria-label="Objective ring">
+  <circle cx="80" cy="80" r="58" fill="none" stroke="#E6F0FA" stroke-width="18"/>
+  <path d="M80 22a58 58 0 1 1-50 87" fill="none" stroke="#4776D0" stroke-width="18" stroke-linecap="round"/>
+  <circle cx="80" cy="80" r="28" fill="#F4F8FD" stroke="#28B8E8" stroke-width="5"/>
+  <text x="80" y="86" text-anchor="middle" font-family="Arial, sans-serif" font-size="24" font-weight="700" fill="#0B1F35">86%</text>
+</svg>

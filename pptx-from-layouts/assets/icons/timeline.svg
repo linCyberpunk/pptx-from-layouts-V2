@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Timeline">
+  <path d="M12 32h40" stroke="#D6E4F5" stroke-width="5" stroke-linecap="round"/>
+  <circle cx="17" cy="32" r="6" fill="#4776D0"/>
+  <circle cx="32" cy="32" r="6" fill="#28B8E8"/>
+  <circle cx="47" cy="32" r="6" fill="#4776D0"/>
+  <path d="M17 18v8M32 38v8M47 18v8" stroke="#4776D0" stroke-width="4" stroke-linecap="round"/>
+</svg>

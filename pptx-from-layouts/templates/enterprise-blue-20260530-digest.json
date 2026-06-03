@@ -1,0 +1,177 @@
+{
+  "template_name": "enterprise-blue-20260530",
+  "source": "enterprise-blue-20260530.pptx",
+  "slide_count": 19,
+  "layout_count": 23,
+  "media_count": 8,
+  "theme_colors": [
+    "44546A",
+    "E7E6E6",
+    "4874CB",
+    "EE822F",
+    "F2BA02",
+    "75BD42",
+    "30C0B4",
+    "E54C5E",
+    "0026E5",
+    "7E1FAD",
+    "000000"
+  ],
+  "fonts": [
+    "Arial",
+    "Arial"
+  ],
+  "recommended_strategy": "?????? + ??????",
+  "recommended_use_cases": [
+    "????",
+    "??/??????",
+    "????",
+    "????",
+    "?????"
+  ],
+  "preferred_visual_types": [
+    "kpi-dashboard",
+    "metric-cards",
+    "hero-statement",
+    "cards-3",
+    "process-4-phase",
+    "comparison-2",
+    "timeline-horizontal",
+    "table"
+  ],
+  "layout_summary": [
+    {
+      "index": 0,
+      "name": "标题幻灯片",
+      "placeholders": [
+        "ctrTitle",
+        "subTitle",
+        "dt",
+        "ftr",
+        "sldNum"
+      ]
+    },
+    {
+      "index": 1,
+      "name": "标题和内容",
+      "placeholders": [
+        "title",
+        "body",
+        "dt",
+        "ftr",
+        "sldNum"
+      ]
+    },
+    {
+      "index": 2,
+      "name": "节标题",
+      "placeholders": [
+        "title",
+        "body",
+        "dt",
+        "ftr",
+        "sldNum"
+      ]
+    },
+    {
+      "index": 3,
+      "name": "两栏内容",
+      "placeholders": [
+        "title",
+        "body",
+        "body",
+        "dt",
+        "ftr",
+        "sldNum"
+      ]
+    },
+    {
+      "index": 4,
+      "name": "比较",
+      "placeholders": [
+        "title",
+        "body",
+        "body",
+        "body",
+        "body",
+        "dt",
+        "ftr",
+        "sldNum"
+      ]
+    },
+    {
+      "index": 5,
+      "name": "仅标题",
+      "placeholders": [
+        "title",
+        "dt",
+        "ftr",
+        "sldNum"
+      ]
+    },
+    {
+      "index": 6,
+      "name": "空白",
+      "placeholders": [
+        "dt",
+        "ftr",
+        "sldNum"
+      ]
+    },
+    {
+      "index": 7,
+      "name": "图片与标题",
+      "placeholders": [
+        "pic",
+        "body",
+        "dt",
+        "ftr",
+        "sldNum",
+        "title"
+      ]
+    },
+    {
+      "index": 8,
+      "name": "竖排标题与文本",
+      "placeholders": [
+        "title",
+        "body",
+        "dt",
+        "ftr",
+        "sldNum"
+      ]
+    },
+    {
+      "index": 9,
+      "name": "内容",
+      "placeholders": [
+        "dt",
+        "ftr",
+        "sldNum",
+        "body"
+      ]
+    },
+    {
+      "index": 10,
+      "name": "末尾幻灯片",
+      "placeholders": [
+        "dt",
+        "ftr",
+        "sldNum",
+        "title",
+        "body"
+      ]
+    },
+    {
+      "index": 11,
+      "name": "标题幻灯片",
+      "placeholders": [
+        "ctrTitle",
+        "subTitle",
+        "dt",
+        "ftr",
+        "sldNum"
+      ]
+    }
+  ]
+}

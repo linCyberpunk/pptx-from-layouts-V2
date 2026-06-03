@@ -1,0 +1,203 @@
+{
+  "source": "chuxin-zhiqixinpian-v1.pptx",
+  "slide_count": 17,
+  "layout_count": 5,
+  "media_count": 64,
+  "theme_colors": [
+    "44546A",
+    "E7E6E6",
+    "4472C4",
+    "ED7D31",
+    "A5A5A5",
+    "FFC000",
+    "5B9BD5",
+    "70AD47",
+    "0563C1",
+    "954F72",
+    "000000"
+  ],
+  "fonts": [
+    "钉钉进步体",
+    "钉钉进步体"
+  ],
+  "layouts": [
+    {
+      "index": 0,
+      "file": "ppt/slideLayouts/slideLayout1.xml",
+      "name": "自定义版式",
+      "placeholders": [],
+      "sample_text": []
+    },
+    {
+      "index": 1,
+      "file": "ppt/slideLayouts/slideLayout2.xml",
+      "name": "1_自定义版式",
+      "placeholders": [],
+      "sample_text": []
+    },
+    {
+      "index": 2,
+      "file": "ppt/slideLayouts/slideLayout3.xml",
+      "name": "过渡页",
+      "placeholders": [],
+      "sample_text": []
+    },
+    {
+      "index": 3,
+      "file": "ppt/slideLayouts/slideLayout4.xml",
+      "name": "自定义版式",
+      "placeholders": [],
+      "sample_text": []
+    },
+    {
+      "index": 4,
+      "file": "ppt/slideLayouts/slideLayout5.xml",
+      "name": "1_自定义版式",
+      "placeholders": [],
+      "sample_text": []
+    }
+  ],
+  "media": [
+    {
+      "path": "ppt/media/image71.jpeg",
+      "width": 4145,
+      "height": 5319,
+      "mode": "RGB",
+      "bytes": 926359
+    },
+    {
+      "path": "ppt/media/image64.png",
+      "width": 2000,
+      "height": 2000,
+      "mode": "RGBA",
+      "bytes": 91182
+    },
+    {
+      "path": "ppt/media/image1.jpeg",
+      "width": 3840,
+      "height": 960,
+      "mode": "RGB",
+      "bytes": 688751
+    },
+    {
+      "path": "ppt/media/image6.png",
+      "width": 3840,
+      "height": 960,
+      "mode": "P",
+      "bytes": 522356
+    },
+    {
+      "path": "ppt/media/image66.png",
+      "width": 1280,
+      "height": 1280,
+      "mode": "RGBA",
+      "bytes": 554688
+    },
+    {
+      "path": "ppt/media/image11.jpeg",
+      "width": 1080,
+      "height": 1440,
+      "mode": "RGB",
+      "bytes": 191513
+    },
+    {
+      "path": "ppt/media/image70.png",
+      "width": 1525,
+      "height": 947,
+      "mode": "RGB",
+      "bytes": 795012
+    },
+    {
+      "path": "ppt/media/image5.jpeg",
+      "width": 1600,
+      "height": 900,
+      "mode": "RGB",
+      "bytes": 478999
+    },
+    {
+      "path": "ppt/media/image62.png",
+      "width": 1592,
+      "height": 877,
+      "mode": "RGBA",
+      "bytes": 211330
+    },
+    {
+      "path": "ppt/media/image25.png",
+      "width": 1635,
+      "height": 850,
+      "mode": "RGBA",
+      "bytes": 1543560
+    },
+    {
+      "path": "ppt/media/image21.jpeg",
+      "width": 1280,
+      "height": 853,
+      "mode": "RGB",
+      "bytes": 213789
+    },
+    {
+      "path": "ppt/media/image45.png",
+      "width": 831,
+      "height": 1204,
+      "mode": "RGBA",
+      "bytes": 818607
+    },
+    {
+      "path": "ppt/media/image26.jpeg",
+      "width": 1098,
+      "height": 848,
+      "mode": "RGB",
+      "bytes": 104539
+    },
+    {
+      "path": "ppt/media/image4.png",
+      "width": 1279,
+      "height": 720,
+      "mode": "RGBA",
+      "bytes": 610807
+    },
+    {
+      "path": "ppt/media/image68.png",
+      "width": 1121,
+      "height": 681,
+      "mode": "RGB",
+      "bytes": 756022
+    },
+    {
+      "path": "ppt/media/image67.png",
+      "width": 1041,
+      "height": 649,
+      "mode": "RGB",
+      "bytes": 175494
+    },
+    {
+      "path": "ppt/media/image27.jpeg",
+      "width": 936,
+      "height": 684,
+      "mode": "RGB",
+      "bytes": 87477
+    },
+    {
+      "path": "ppt/media/image56.png",
+      "width": 800,
+      "height": 800,
+      "mode": "RGBA",
+      "bytes": 16909
+    },
+    {
+      "path": "ppt/media/image58.png",
+      "width": 800,
+      "height": 800,
+      "mode": "RGBA",
+      "bytes": 15195
+    },
+    {
+      "path": "ppt/media/image60.png",
+      "width": 800,
+      "height": 800,
+      "mode": "RGBA",
+      "bytes": 6671
+    }
+  ],
+  "template_name": "chuxin-zhiqixinpian-v1"
+}

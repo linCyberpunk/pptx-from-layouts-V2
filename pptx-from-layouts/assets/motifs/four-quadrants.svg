@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 160" role="img" aria-label="Four quadrants">
+  <rect x="14" y="14" width="192" height="132" rx="12" fill="#FFFFFF" stroke="#D6E4F5" stroke-width="3"/>
+  <path d="M110 14v132M14 80h192" stroke="#D6E4F5" stroke-width="3"/>
+  <rect x="24" y="24" width="76" height="46" rx="8" fill="#EAF4FD"/>
+  <rect x="120" y="24" width="76" height="46" rx="8" fill="#E8F7EF"/>
+  <rect x="24" y="90" width="76" height="46" rx="8" fill="#FFF7E6"/>
+  <rect x="120" y="90" width="76" height="46" rx="8" fill="#FEECEC"/>
+  <circle cx="62" cy="47" r="7" fill="#4776D0"/>
+  <circle cx="158" cy="47" r="7" fill="#18A058"/>
+  <circle cx="62" cy="113" r="7" fill="#F59E0B"/>
+  <circle cx="158" cy="113" r="7" fill="#EF4444"/>
+</svg>

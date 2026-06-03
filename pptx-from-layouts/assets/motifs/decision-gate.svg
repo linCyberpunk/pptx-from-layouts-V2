@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 120" role="img" aria-label="Decision gate">
+  <path d="M26 60h208" stroke="#D6E4F5" stroke-width="6" stroke-linecap="round"/>
+  <rect x="24" y="36" width="64" height="48" rx="12" fill="#EAF4FD" stroke="#4776D0" stroke-width="4"/>
+  <path d="M130 30 166 60 130 90 94 60 130 30Z" fill="#FFF7E6" stroke="#F59E0B" stroke-width="4" stroke-linejoin="round"/>
+  <rect x="172" y="36" width="64" height="48" rx="12" fill="#E8F7EF" stroke="#18A058" stroke-width="4"/>
+  <path d="M119 60h22M141 60l-7-7M141 60l-7 7" stroke="#0B1F35" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Table">
+  <rect x="10" y="14" width="44" height="36" rx="5" fill="#FFFFFF" stroke="#4776D0" stroke-width="4"/>
+  <path d="M10 25h44M24 14v36M40 14v36" stroke="#D6E4F5" stroke-width="4"/>
+  <path d="M10 25h44" stroke="#4776D0" stroke-width="4"/>
+</svg>

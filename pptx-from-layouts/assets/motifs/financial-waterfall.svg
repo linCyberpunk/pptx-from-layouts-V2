@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 160" role="img" aria-label="Financial waterfall">
+  <path d="M24 134h252" stroke="#0B1F35" stroke-width="4" stroke-linecap="round"/>
+  <rect x="36" y="72" width="36" height="62" rx="4" fill="#4776D0"/>
+  <rect x="96" y="48" width="36" height="38" rx="4" fill="#18A058"/>
+  <rect x="156" y="86" width="36" height="30" rx="4" fill="#EF4444"/>
+  <rect x="216" y="36" width="36" height="98" rx="4" fill="#28B8E8"/>
+  <path d="M72 72h24M132 86h24M192 116h24" stroke="#D6E4F5" stroke-width="4" stroke-linecap="round"/>
+  <text x="54" y="150" text-anchor="middle" font-family="Arial, sans-serif" font-size="11" fill="#5B708B">基线</text>
+  <text x="114" y="150" text-anchor="middle" font-family="Arial, sans-serif" font-size="11" fill="#5B708B">增长</text>
+  <text x="174" y="150" text-anchor="middle" font-family="Arial, sans-serif" font-size="11" fill="#5B708B">成本</text>
+  <text x="234" y="150" text-anchor="middle" font-family="Arial, sans-serif" font-size="11" fill="#5B708B">结果</text>
+</svg>

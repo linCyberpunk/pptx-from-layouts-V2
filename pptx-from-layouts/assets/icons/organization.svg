@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Organization">
+  <circle cx="32" cy="15" r="8" fill="#4776D0"/>
+  <circle cx="17" cy="45" r="8" fill="#28B8E8"/>
+  <circle cx="47" cy="45" r="8" fill="#28B8E8"/>
+  <path d="M32 23v10M32 33H17v4M32 33h15v4" stroke="#0B1F35" stroke-width="4" stroke-linecap="round"/>
+</svg>

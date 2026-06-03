@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 88" role="img" aria-label="Executive summary band">
+  <rect x="4" y="4" width="552" height="80" rx="16" fill="#0B1F35"/>
+  <rect x="28" y="24" width="8" height="40" rx="4" fill="#28B8E8"/>
+  <rect x="52" y="24" width="132" height="12" rx="6" fill="#FFFFFF" opacity=".95"/>
+  <rect x="52" y="46" width="340" height="10" rx="5" fill="#B9D8F7" opacity=".75"/>
+  <rect x="420" y="26" width="96" height="36" rx="18" fill="#E8F7EF"/>
+  <circle cx="440" cy="44" r="7" fill="#18A058"/>
+  <rect x="456" y="38" width="38" height="12" rx="6" fill="#18A058" opacity=".75"/>
+</svg>

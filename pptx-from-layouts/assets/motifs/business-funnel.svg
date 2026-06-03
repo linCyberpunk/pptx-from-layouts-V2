@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 160" role="img" aria-label="Business funnel">
+  <path d="M20 24h180l-24 32H44L20 24Z" fill="#4776D0"/>
+  <path d="M50 66h120l-22 30H72L50 66Z" fill="#28B8E8"/>
+  <path d="M80 106h60l-16 30H96L80 106Z" fill="#18A058"/>
+  <text x="110" y="45" text-anchor="middle" font-family="Arial, sans-serif" font-size="16" font-weight="700" fill="#FFFFFF">机会</text>
+  <text x="110" y="86" text-anchor="middle" font-family="Arial, sans-serif" font-size="15" font-weight="700" fill="#FFFFFF">转化</text>
+  <text x="110" y="126" text-anchor="middle" font-family="Arial, sans-serif" font-size="14" font-weight="700" fill="#FFFFFF">收益</text>
+</svg>

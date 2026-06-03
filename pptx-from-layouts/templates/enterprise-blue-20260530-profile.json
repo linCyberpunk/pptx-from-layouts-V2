@@ -1,0 +1,443 @@
+{
+  "source": "enterprise-blue-20260530.pptx",
+  "slide_count": 19,
+  "layout_count": 23,
+  "media_count": 8,
+  "theme_colors": [
+    "44546A",
+    "E7E6E6",
+    "4874CB",
+    "EE822F",
+    "F2BA02",
+    "75BD42",
+    "30C0B4",
+    "E54C5E",
+    "0026E5",
+    "7E1FAD",
+    "000000"
+  ],
+  "fonts": [
+    "Arial",
+    "Arial"
+  ],
+  "layouts": [
+    {
+      "index": 0,
+      "file": "ppt/slideLayouts/slideLayout1.xml",
+      "name": "标题幻灯片",
+      "placeholders": [
+        "ctrTitle",
+        "subTitle",
+        "dt",
+        "ftr",
+        "sldNum"
+      ],
+      "sample_text": [
+        "单击此处编辑母版标题样式",
+        "单击此处编辑母版副标题样式"
+      ]
+    },
+    {
+      "index": 1,
+      "file": "ppt/slideLayouts/slideLayout2.xml",
+      "name": "标题和内容",
+      "placeholders": [
+        "title",
+        "body",
+        "dt",
+        "ftr",
+        "sldNum"
+      ],
+      "sample_text": [
+        "单击此处编辑母版标题样式",
+        "单击此处编辑母版文本样式第二级第三级第四级第五级"
+      ]
+    },
+    {
+      "index": 2,
+      "file": "ppt/slideLayouts/slideLayout3.xml",
+      "name": "节标题",
+      "placeholders": [
+        "title",
+        "body",
+        "dt",
+        "ftr",
+        "sldNum"
+      ],
+      "sample_text": [
+        "单击此处编辑标题",
+        "单击此处编辑文本"
+      ]
+    },
+    {
+      "index": 3,
+      "file": "ppt/slideLayouts/slideLayout4.xml",
+      "name": "两栏内容",
+      "placeholders": [
+        "title",
+        "body",
+        "body",
+        "dt",
+        "ftr",
+        "sldNum"
+      ],
+      "sample_text": [
+        "单击此处编辑母版标题样式",
+        "单击此处编辑母版文本样式第二级第三级第四级第五级",
+        "单击此处编辑母版文本样式第二级第三级第四级第五级"
+      ]
+    },
+    {
+      "index": 4,
+      "file": "ppt/slideLayouts/slideLayout5.xml",
+      "name": "比较",
+      "placeholders": [
+        "title",
+        "body",
+        "body",
+        "body",
+        "body",
+        "dt",
+        "ftr",
+        "sldNum"
+      ],
+      "sample_text": [
+        "单击此处编辑母版标题样式",
+        "单击此处编辑文本",
+        "单击此处编辑母版文本样式第二级第三级第四级第五级"
+      ]
+    },
+    {
+      "index": 5,
+      "file": "ppt/slideLayouts/slideLayout6.xml",
+      "name": "仅标题",
+      "placeholders": [
+        "title",
+        "dt",
+        "ftr",
+        "sldNum"
+      ],
+      "sample_text": [
+        "单击此处编辑母版标题样式"
+      ]
+    },
+    {
+      "index": 6,
+      "file": "ppt/slideLayouts/slideLayout7.xml",
+      "name": "空白",
+      "placeholders": [
+        "dt",
+        "ftr",
+        "sldNum"
+      ],
+      "sample_text": []
+    },
+    {
+      "index": 7,
+      "file": "ppt/slideLayouts/slideLayout8.xml",
+      "name": "图片与标题",
+      "placeholders": [
+        "pic",
+        "body",
+        "dt",
+        "ftr",
+        "sldNum",
+        "title"
+      ],
+      "sample_text": [
+        "单击此处编辑母版文本样式",
+        "单击此处编辑母版标题样式"
+      ]
+    },
+    {
+      "index": 8,
+      "file": "ppt/slideLayouts/slideLayout9.xml",
+      "name": "竖排标题与文本",
+      "placeholders": [
+        "title",
+        "body",
+        "dt",
+        "ftr",
+        "sldNum"
+      ],
+      "sample_text": [
+        "单击此处编辑标题",
+        "单击此处编辑母版文本样式第二级第三级第四级第五级"
+      ]
+    },
+    {
+      "index": 9,
+      "file": "ppt/slideLayouts/slideLayout10.xml",
+      "name": "内容",
+      "placeholders": [
+        "dt",
+        "ftr",
+        "sldNum",
+        "body"
+      ],
+      "sample_text": [
+        "单击此处编辑母版文本样式第二级第三级第四级第五级"
+      ]
+    },
+    {
+      "index": 10,
+      "file": "ppt/slideLayouts/slideLayout11.xml",
+      "name": "末尾幻灯片",
+      "placeholders": [
+        "dt",
+        "ftr",
+        "sldNum",
+        "title",
+        "body"
+      ],
+      "sample_text": [
+        "单击此处编辑标题",
+        "单击此处编辑母版文本样式"
+      ]
+    },
+    {
+      "index": 11,
+      "file": "ppt/slideLayouts/slideLayout12.xml",
+      "name": "标题幻灯片",
+      "placeholders": [
+        "ctrTitle",
+        "subTitle",
+        "dt",
+        "ftr",
+        "sldNum"
+      ],
+      "sample_text": [
+        "单击此处编辑母版标题样式",
+        "单击此处编辑母版副标题样式"
+      ]
+    },
+    {
+      "index": 12,
+      "file": "ppt/slideLayouts/slideLayout13.xml",
+      "name": "标题和内容",
+      "placeholders": [
+        "title",
+        "body",
+        "dt",
+        "ftr",
+        "sldNum"
+      ],
+      "sample_text": [
+        "单击此处编辑母版标题样式",
+        "单击此处编辑母版文本样式二级三级四级五级"
+      ]
+    },
+    {
+      "index": 13,
+      "file": "ppt/slideLayouts/slideLayout14.xml",
+      "name": "节标题",
+      "placeholders": [
+        "title",
+        "body",
+        "dt",
+        "ftr",
+        "sldNum"
+      ],
+      "sample_text": [
+        "单击此处编辑母版标题样式",
+        "单击此处编辑母版文本样式"
+      ]
+    },
+    {
+      "index": 14,
+      "file": "ppt/slideLayouts/slideLayout15.xml",
+      "name": "两栏内容",
+      "placeholders": [
+        "title",
+        "body",
+        "body",
+        "dt",
+        "ftr",
+        "sldNum"
+      ],
+      "sample_text": [
+        "单击此处编辑母版标题样式",
+        "单击此处编辑母版文本样式二级三级四级五级",
+        "单击此处编辑母版文本样式二级三级四级五级"
+      ]
+    },
+    {
+      "index": 15,
+      "file": "ppt/slideLayouts/slideLayout16.xml",
+      "name": "比较",
+      "placeholders": [
+        "title",
+        "body",
+        "body",
+        "body",
+        "body",
+        "dt",
+        "ftr",
+        "sldNum"
+      ],
+      "sample_text": [
+        "单击此处编辑母版标题样式",
+        "单击此处编辑母版文本样式",
+        "单击此处编辑母版文本样式二级三级四级五级"
+      ]
+    },
+    {
+      "index": 16,
+      "file": "ppt/slideLayouts/slideLayout17.xml",
+      "name": "仅标题",
+      "placeholders": [
+        "title",
+        "dt",
+        "ftr",
+        "sldNum"
+      ],
+      "sample_text": [
+        "单击此处编辑母版标题样式"
+      ]
+    },
+    {
+      "index": 17,
+      "file": "ppt/slideLayouts/slideLayout18.xml",
+      "name": "空白",
+      "placeholders": [
+        "dt",
+        "ftr",
+        "sldNum"
+      ],
+      "sample_text": []
+    },
+    {
+      "index": 18,
+      "file": "ppt/slideLayouts/slideLayout19.xml",
+      "name": "内容与标题",
+      "placeholders": [
+        "title",
+        "body",
+        "body",
+        "dt",
+        "ftr",
+        "sldNum"
+      ],
+      "sample_text": [
+        "单击此处编辑母版标题样式",
+        "单击此处编辑母版文本样式二级三级四级五级",
+        "单击此处编辑母版文本样式"
+      ]
+    },
+    {
+      "index": 19,
+      "file": "ppt/slideLayouts/slideLayout20.xml",
+      "name": "图片与标题",
+      "placeholders": [
+        "title",
+        "pic",
+        "body",
+        "dt",
+        "ftr",
+        "sldNum"
+      ],
+      "sample_text": [
+        "单击此处编辑母版标题样式",
+        "单击此处编辑母版文本样式"
+      ]
+    },
+    {
+      "index": 20,
+      "file": "ppt/slideLayouts/slideLayout21.xml",
+      "name": "标题和竖排文字",
+      "placeholders": [
+        "title",
+        "body",
+        "dt",
+        "ftr",
+        "sldNum"
+      ],
+      "sample_text": [
+        "单击此处编辑母版标题样式",
+        "单击此处编辑母版文本样式二级三级四级五级"
+      ]
+    },
+    {
+      "index": 21,
+      "file": "ppt/slideLayouts/slideLayout22.xml",
+      "name": "竖排标题与文本",
+      "placeholders": [
+        "title",
+        "body",
+        "dt",
+        "ftr",
+        "sldNum"
+      ],
+      "sample_text": [
+        "单击此处编辑母版标题样式",
+        "单击此处编辑母版文本样式二级三级四级五级"
+      ]
+    },
+    {
+      "index": 22,
+      "file": "ppt/slideLayouts/slideLayout23.xml",
+      "name": "1_标题幻灯片",
+      "placeholders": [],
+      "sample_text": []
+    }
+  ],
+  "media": [
+    {
+      "path": "ppt/media/image2.png",
+      "width": 2380,
+      "height": 2380,
+      "mode": "RGBA",
+      "bytes": 102722
+    },
+    {
+      "path": "ppt/media/image4.jpeg",
+      "width": 2000,
+      "height": 1125,
+      "mode": "RGB",
+      "bytes": 271550
+    },
+    {
+      "path": "ppt/media/image1.jpeg",
+      "width": 2000,
+      "height": 897,
+      "mode": "RGB",
+      "bytes": 206495
+    },
+    {
+      "path": "ppt/media/image9.png",
+      "width": 2000,
+      "height": 692,
+      "mode": "RGBA",
+      "bytes": 3294687
+    },
+    {
+      "path": "ppt/media/image11.webp",
+      "width": 658,
+      "height": 1213,
+      "mode": "RGBA",
+      "bytes": 43628
+    },
+    {
+      "path": "ppt/media/image7.png",
+      "width": 1160,
+      "height": 605,
+      "mode": "RGBA",
+      "bytes": 1369882
+    },
+    {
+      "path": "ppt/media/image5.jpeg",
+      "width": 366,
+      "height": 519,
+      "mode": "RGB",
+      "bytes": 27216
+    },
+    {
+      "path": "ppt/media/image6.jpeg",
+      "width": 313,
+      "height": 444,
+      "mode": "RGB",
+      "bytes": 21448
+    }
+  ],
+  "template_name": "enterprise-blue-20260530"
+}

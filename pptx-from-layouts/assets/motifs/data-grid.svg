@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 160" role="img" aria-label="Data grid">
+  <rect x="8" y="8" width="224" height="144" rx="12" fill="#FFFFFF" stroke="#D6E4F5" stroke-width="3"/>
+  <rect x="8" y="8" width="224" height="34" rx="12" fill="#0B1F35"/>
+  <path d="M8 42h224M8 78h224M8 114h224M82 8v144M158 8v144" stroke="#D6E4F5" stroke-width="3"/>
+  <circle cx="28" cy="25" r="5" fill="#28B8E8"/>
+  <rect x="44" y="21" width="42" height="8" rx="4" fill="#FFFFFF" opacity=".9"/>
+  <rect x="100" y="21" width="42" height="8" rx="4" fill="#FFFFFF" opacity=".75"/>
+  <rect x="176" y="21" width="36" height="8" rx="4" fill="#FFFFFF" opacity=".75"/>
+</svg>

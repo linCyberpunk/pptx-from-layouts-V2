@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 120" role="img" aria-label="Milestone roadmap">
+  <path d="M28 70 C120 20 170 110 260 64 S410 28 492 70" fill="none" stroke="#D6E4F5" stroke-width="8" stroke-linecap="round"/>
+  <circle cx="68" cy="56" r="14" fill="#4776D0"/>
+  <circle cx="190" cy="82" r="14" fill="#28B8E8"/>
+  <circle cx="318" cy="52" r="14" fill="#4776D0"/>
+  <circle cx="446" cy="62" r="14" fill="#18A058"/>
+  <path d="M68 32v-18M190 106v-18M318 28v-18M446 86v-18" stroke="#4776D0" stroke-width="4" stroke-linecap="round"/>
+  <rect x="40" y="8" width="56" height="18" rx="9" fill="#EAF4FD"/>
+  <rect x="162" y="94" width="56" height="18" rx="9" fill="#EAF4FD"/>
+  <rect x="290" y="4" width="56" height="18" rx="9" fill="#EAF4FD"/>
+  <rect x="418" y="92" width="56" height="18" rx="9" fill="#E8F7EF"/>
+</svg>

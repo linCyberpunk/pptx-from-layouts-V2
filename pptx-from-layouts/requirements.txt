@@ -1,0 +1,6 @@
+python-pptx
+pillow
+lxml
+pyyaml
+pydantic>=2
+typing_extensions

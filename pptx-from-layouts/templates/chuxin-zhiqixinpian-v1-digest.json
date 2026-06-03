@@ -1,0 +1,69 @@
+{
+  "template_name": "chuxin-zhiqixinpian-v1",
+  "source": "chuxin-zhiqixinpian-v1.pptx",
+  "slide_count": 17,
+  "layout_count": 5,
+  "media_count": 64,
+  "theme_colors": [
+    "44546A",
+    "E7E6E6",
+    "4472C4",
+    "ED7D31",
+    "A5A5A5",
+    "FFC000",
+    "5B9BD5",
+    "70AD47",
+    "0563C1",
+    "954F72",
+    "000000"
+  ],
+  "fonts": [
+    "钉钉进步体",
+    "钉钉进步体"
+  ],
+  "recommended_strategy": "??????? + ???????",
+  "recommended_use_cases": [
+    "????",
+    "??/??????",
+    "????",
+    "????",
+    "?????"
+  ],
+  "preferred_visual_types": [
+    "kpi-dashboard",
+    "metric-cards",
+    "hero-statement",
+    "cards-3",
+    "process-4-phase",
+    "comparison-2",
+    "timeline-horizontal",
+    "table"
+  ],
+  "layout_summary": [
+    {
+      "index": 0,
+      "name": "自定义版式",
+      "placeholders": []
+    },
+    {
+      "index": 1,
+      "name": "1_自定义版式",
+      "placeholders": []
+    },
+    {
+      "index": 2,
+      "name": "过渡页",
+      "placeholders": []
+    },
+    {
+      "index": 3,
+      "name": "自定义版式",
+      "placeholders": []
+    },
+    {
+      "index": 4,
+      "name": "1_自定义版式",
+      "placeholders": []
+    }
+  ]
+}

@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Process">
+  <circle cx="16" cy="32" r="8" fill="#4776D0"/>
+  <circle cx="32" cy="32" r="8" fill="#28B8E8"/>
+  <circle cx="48" cy="32" r="8" fill="#4776D0"/>
+  <path d="M24 32h0M40 32h0" stroke="#0B1F35" stroke-width="5" stroke-linecap="round"/>
+  <path d="M23 32h2M39 32h2" stroke="#D6E4F5" stroke-width="4" stroke-linecap="round"/>
+</svg>

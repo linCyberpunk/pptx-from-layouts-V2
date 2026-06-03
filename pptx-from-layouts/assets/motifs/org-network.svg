@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 180" role="img" aria-label="Organization network">
+  <circle cx="130" cy="40" r="22" fill="#4776D0"/>
+  <circle cx="66" cy="126" r="20" fill="#28B8E8"/>
+  <circle cx="130" cy="126" r="20" fill="#28B8E8"/>
+  <circle cx="194" cy="126" r="20" fill="#28B8E8"/>
+  <path d="M130 62v28M130 90H66v16M130 90h64v16M130 90v16" stroke="#D6E4F5" stroke-width="6" stroke-linecap="round"/>
+  <circle cx="130" cy="40" r="8" fill="#FFFFFF" opacity=".9"/>
+  <circle cx="66" cy="126" r="7" fill="#FFFFFF" opacity=".9"/>
+  <circle cx="130" cy="126" r="7" fill="#FFFFFF" opacity=".9"/>
+  <circle cx="194" cy="126" r="7" fill="#FFFFFF" opacity=".9"/>
+</svg>

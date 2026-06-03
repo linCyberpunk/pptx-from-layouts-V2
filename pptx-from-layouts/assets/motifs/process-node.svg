@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 64" role="img" aria-label="Process node">
+  <path d="M8 32h104" stroke="#D6E4F5" stroke-width="6" stroke-linecap="round"/>
+  <circle cx="60" cy="32" r="18" fill="#4776D0"/>
+  <circle cx="60" cy="32" r="9" fill="#28B8E8"/>
+  <path d="M60 14v-8M60 50v8" stroke="#4776D0" stroke-width="4" stroke-linecap="round"/>
+</svg>

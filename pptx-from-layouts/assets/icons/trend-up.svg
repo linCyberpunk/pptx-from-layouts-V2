@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Trend up">
+  <path d="M10 46h44" stroke="#D6E4F5" stroke-width="4" stroke-linecap="round"/>
+  <path d="M14 42 26 30l9 7 16-19" fill="none" stroke="#18A058" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M42 18h9v9" fill="none" stroke="#18A058" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

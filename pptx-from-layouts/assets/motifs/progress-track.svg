@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 32" role="img" aria-label="Progress track">
+  <rect x="4" y="10" width="232" height="12" rx="6" fill="#E6F0FA"/>
+  <rect x="4" y="10" width="156" height="12" rx="6" fill="#4776D0"/>
+  <circle cx="160" cy="16" r="8" fill="#28B8E8" stroke="#FFFFFF" stroke-width="3"/>
+</svg>

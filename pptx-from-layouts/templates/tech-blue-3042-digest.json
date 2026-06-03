@@ -1,0 +1,219 @@
+{
+  "_meta": {
+    "source": "/mnt/data/skill_work/pptx-from-layouts/templates/tech-blue-3042.pptx",
+    "description": "Condensed template digest for layout matching.",
+    "slide_dimensions": {
+      "width_inches": 13.337,
+      "height_inches": 7.5
+    }
+  },
+  "layouts": [
+    {
+      "index": 0,
+      "name": "标题幻灯片",
+      "category": "content",
+      "signature": {
+        "center_title": 1,
+        "subtitle": 1,
+        "date": 1,
+        "footer": 1,
+        "slide_number": 1
+      }
+    },
+    {
+      "index": 1,
+      "name": "标题和内容",
+      "category": "content",
+      "signature": {
+        "title": 1,
+        "object": 1,
+        "date": 1,
+        "footer": 1,
+        "slide_number": 1
+      }
+    },
+    {
+      "index": 2,
+      "name": "节标题",
+      "category": "content",
+      "signature": {
+        "title": 1,
+        "body": 1,
+        "date": 1,
+        "footer": 1,
+        "slide_number": 1
+      }
+    },
+    {
+      "index": 3,
+      "name": "两栏内容",
+      "category": "content",
+      "signature": {
+        "title": 1,
+        "object": 2,
+        "date": 1,
+        "footer": 1,
+        "slide_number": 1
+      }
+    },
+    {
+      "index": 4,
+      "name": "比较",
+      "category": "content",
+      "signature": {
+        "title": 1,
+        "body": 2,
+        "object": 2,
+        "date": 1,
+        "footer": 1,
+        "slide_number": 1
+      }
+    },
+    {
+      "index": 5,
+      "name": "仅标题",
+      "category": "content",
+      "signature": {
+        "title": 1,
+        "date": 1,
+        "footer": 1,
+        "slide_number": 1
+      }
+    },
+    {
+      "index": 6,
+      "name": "空白",
+      "category": "content",
+      "signature": {
+        "date": 1,
+        "footer": 1,
+        "slide_number": 1
+      }
+    },
+    {
+      "index": 7,
+      "name": "内容与标题",
+      "category": "content",
+      "signature": {
+        "title": 1,
+        "object": 1,
+        "body": 1,
+        "date": 1,
+        "footer": 1,
+        "slide_number": 1
+      }
+    },
+    {
+      "index": 8,
+      "name": "图片与标题",
+      "category": "content",
+      "signature": {
+        "title": 1,
+        "picture": 1,
+        "body": 1,
+        "date": 1,
+        "footer": 1,
+        "slide_number": 1
+      }
+    },
+    {
+      "index": 9,
+      "name": "标题和竖排文字",
+      "category": "content",
+      "signature": {
+        "title": 1,
+        "body": 1,
+        "date": 1,
+        "footer": 1,
+        "slide_number": 1
+      }
+    },
+    {
+      "index": 10,
+      "name": "垂直排列标题与文本",
+      "category": "content",
+      "signature": {
+        "title": 1,
+        "body": 1,
+        "date": 1,
+        "footer": 1,
+        "slide_number": 1
+      }
+    }
+  ],
+  "signature_lookup": {
+    "center_title:1_date:1_footer:1_slide_number:1_subtitle:1": [
+      {
+        "index": 0,
+        "name": "标题幻灯片"
+      }
+    ],
+    "date:1_footer:1_object:1_slide_number:1_title:1": [
+      {
+        "index": 1,
+        "name": "标题和内容"
+      }
+    ],
+    "body:1_date:1_footer:1_slide_number:1_title:1": [
+      {
+        "index": 2,
+        "name": "节标题"
+      },
+      {
+        "index": 9,
+        "name": "标题和竖排文字"
+      },
+      {
+        "index": 10,
+        "name": "垂直排列标题与文本"
+      }
+    ],
+    "date:1_footer:1_object:2_slide_number:1_title:1": [
+      {
+        "index": 3,
+        "name": "两栏内容"
+      }
+    ],
+    "body:2_date:1_footer:1_object:2_slide_number:1_title:1": [
+      {
+        "index": 4,
+        "name": "比较"
+      }
+    ],
+    "date:1_footer:1_slide_number:1_title:1": [
+      {
+        "index": 5,
+        "name": "仅标题"
+      }
+    ],
+    "date:1_footer:1_slide_number:1": [
+      {
+        "index": 6,
+        "name": "空白"
+      }
+    ],
+    "body:1_date:1_footer:1_object:1_slide_number:1_title:1": [
+      {
+        "index": 7,
+        "name": "内容与标题"
+      }
+    ],
+    "body:1_date:1_footer:1_picture:1_slide_number:1_title:1": [
+      {
+        "index": 8,
+        "name": "图片与标题"
+      }
+    ]
+  },
+  "capabilities": {
+    "max_body": 2,
+    "max_picture": 1,
+    "categories": [
+      "content"
+    ],
+    "body_counts_available": [
+      1,
+      2
+    ]
+  }
+}

@@ -1,0 +1,1017 @@
+{
+  "template_file": "/mnt/data/skill_work/pptx-from-layouts/templates/tech-blue-3042.pptx",
+  "slide_dimensions": {
+    "width_inches": 13.337,
+    "height_inches": 7.5
+  },
+  "master_styles": {
+    "color_scheme": {
+      "scheme_name": "Office",
+      "dk1": "000000",
+      "lt1": "FFFFFF",
+      "dk2": "1F497D",
+      "lt2": "EEECE1",
+      "accent1": "4F81BD",
+      "accent2": "C0504D",
+      "accent3": "9BBB59",
+      "accent4": "8064A2",
+      "accent5": "4BACC6",
+      "accent6": "F79646",
+      "hlink": "0000FF",
+      "folHlink": "800080"
+    },
+    "font_scheme": {
+      "scheme_name": "Office",
+      "major_font": "Calibri",
+      "major_font_ea": "",
+      "minor_font": "Calibri",
+      "minor_font_ea": ""
+    }
+  },
+  "master_shapes": [],
+  "layouts": [
+    {
+      "index": 0,
+      "name": "标题幻灯片",
+      "category": "content",
+      "placeholders": [
+        {
+          "idx": 0,
+          "type": "CENTER_TITLE",
+          "position": {
+            "left_inches": 1.0,
+            "top_inches": 2.33,
+            "width_inches": 11.336,
+            "height_inches": 1.608
+          },
+          "default_paragraph": {
+            "level": 0
+          }
+        },
+        {
+          "idx": 1,
+          "type": "SUBTITLE",
+          "position": {
+            "left_inches": 2.001,
+            "top_inches": 4.25,
+            "width_inches": 9.336,
+            "height_inches": 1.917
+          },
+          "default_paragraph": {
+            "level": 0
+          }
+        },
+        {
+          "idx": 10,
+          "type": "DATE",
+          "position": {
+            "left_inches": 0.667,
+            "top_inches": 6.951,
+            "width_inches": 3.112,
+            "height_inches": 0.399
+          },
+          "default_paragraph": {
+            "level": 0
+          }
+        },
+        {
+          "idx": 11,
+          "type": "FOOTER",
+          "position": {
+            "left_inches": 4.557,
+            "top_inches": 6.951,
+            "width_inches": 4.223,
+            "height_inches": 0.399
+          },
+          "default_paragraph": {
+            "level": 0
+          }
+        },
+        {
+          "idx": 12,
+          "type": "SLIDE_NUMBER",
+          "position": {
+            "left_inches": 9.558,
+            "top_inches": 6.951,
+            "width_inches": 3.112,
+            "height_inches": 0.399
+          },
+          "default_paragraph": {
+            "level": 0
+          }
+        }
+      ],
+      "other_shapes": [],
+      "signature": {
+        "center_title": 1,
+        "subtitle": 1,
+        "date": 1,
+        "footer": 1,
+        "slide_number": 1
+      }
+    },
+    {
+      "index": 1,
+      "name": "标题和内容",
+      "category": "content",
+      "placeholders": [
+        {
+          "idx": 0,
+          "type": "TITLE",
+          "position": {
+            "left_inches": 0.667,
+            "top_inches": 0.3,
+            "width_inches": 12.003,
+            "height_inches": 1.25
+          },
+          "default_paragraph": {
+            "level": 0
+          }
+        },
+        {
+          "idx": 1,
+          "type": "OBJECT",
+          "position": {
+            "left_inches": 0.667,
+            "top_inches": 1.75,
+            "width_inches": 12.003,
+            "height_inches": 4.95
+          },
+          "default_paragraph": {
+            "level": 0
+          }
+        },
+        {
+          "idx": 10,
+          "type": "DATE",
+          "position": {
+            "left_inches": 0.667,
+            "top_inches": 6.951,
+            "width_inches": 3.112,
+            "height_inches": 0.399
+          },
+          "default_paragraph": {
+            "level": 0
+          }
+        },
+        {
+          "idx": 11,
+          "type": "FOOTER",
+          "position": {
+            "left_inches": 4.557,
+            "top_inches": 6.951,
+            "width_inches": 4.223,
+            "height_inches": 0.399
+          },
+          "default_paragraph": {
+            "level": 0
+          }
+        },
+        {
+          "idx": 12,
+          "type": "SLIDE_NUMBER",
+          "position": {
+            "left_inches": 9.558,
+            "top_inches": 6.951,
+            "width_inches": 3.112,
+            "height_inches": 0.399
+          },
+          "default_paragraph": {
+            "level": 0
+          }
+        }
+      ],
+      "other_shapes": [],
+      "signature": {
+        "title": 1,
+        "object": 1,
+        "date": 1,
+        "footer": 1,
+        "slide_number": 1
+      }
+    },
+    {
+      "index": 2,
+      "name": "节标题",
+      "category": "content",
+      "placeholders": [
+        {
+          "idx": 0,
+          "type": "TITLE",
+          "position": {
+            "left_inches": 1.054,
+            "top_inches": 4.819,
+            "width_inches": 11.336,
+            "height_inches": 1.49
+          },
+          "default_paragraph": {
+            "level": 0
+          }
+        },
+        {
+          "idx": 1,
+          "type": "BODY",
+          "position": {
+            "left_inches": 1.054,
+            "top_inches": 3.179,
+            "width_inches": 11.336,
+            "height_inches": 1.641
+          },
+          "default_paragraph": {
+            "level": 0
+          }
+        },
+        {
+          "idx": 10,
+          "type": "DATE",
+          "position": {
+            "left_inches": 0.667,
+            "top_inches": 6.951,
+            "width_inches": 3.112,
+            "height_inches": 0.399
+          },
+          "default_paragraph": {
+            "level": 0
+          }
+        },
+        {
+          "idx": 11,
+          "type": "FOOTER",
+          "position": {
+            "left_inches": 4.557,
+            "top_inches": 6.951,
+            "width_inches": 4.223,
+            "height_inches": 0.399
+          },
+          "default_paragraph": {
+            "level": 0
+          }
+        },
+        {
+          "idx": 12,
+          "type": "SLIDE_NUMBER",
+          "position": {
+            "left_inches": 9.558,
+            "top_inches": 6.951,
+            "width_inches": 3.112,
+            "height_inches": 0.399
+          },
+          "default_paragraph": {
+            "level": 0
+          }
+        }
+      ],
+      "other_shapes": [],
+      "signature": {
+        "title": 1,
+        "body": 1,
+        "date": 1,
+        "footer": 1,
+        "slide_number": 1
+      }
+    },
+    {
+      "index": 3,
+      "name": "两栏内容",
+      "category": "content",
+      "placeholders": [
+        {
+          "idx": 0,
+          "type": "TITLE",
+          "position": {
+            "left_inches": 0.667,
+            "top_inches": 0.3,
+            "width_inches": 12.003,
+            "height_inches": 1.25
+          },
+          "default_paragraph": {
+            "level": 0
+          }
+        },
+        {
+          "idx": 1,
+          "type": "OBJECT",
+          "position": {
+            "left_inches": 0.667,
+            "top_inches": 1.75,
+            "width_inches": 5.89,
+            "height_inches": 4.95
+          },
+          "default_paragraph": {
+            "level": 0
+          }
+        },
+        {
+          "idx": 2,
+          "type": "OBJECT",
+          "position": {
+            "left_inches": 6.78,
+            "top_inches": 1.75,
+            "width_inches": 5.89,
+            "height_inches": 4.95
+          },
+          "default_paragraph": {
+            "level": 0
+          }
+        },
+        {
+          "idx": 10,
+          "type": "DATE",
+          "position": {
+            "left_inches": 0.667,
+            "top_inches": 6.951,
+            "width_inches": 3.112,
+            "height_inches": 0.399
+          },
+          "default_paragraph": {
+            "level": 0
+          }
+        },
+        {
+          "idx": 11,
+          "type": "FOOTER",
+          "position": {
+            "left_inches": 4.557,
+            "top_inches": 6.951,
+            "width_inches": 4.223,
+            "height_inches": 0.399
+          },
+          "default_paragraph": {
+            "level": 0
+          }
+        },
+        {
+          "idx": 12,
+          "type": "SLIDE_NUMBER",
+          "position": {
+            "left_inches": 9.558,
+            "top_inches": 6.951,
+            "width_inches": 3.112,
+            "height_inches": 0.399
+          },
+          "default_paragraph": {
+            "level": 0
+          }
+        }
+      ],
+      "other_shapes": [],
+      "signature": {
+        "title": 1,
+        "object": 2,
+        "date": 1,
+        "footer": 1,
+        "slide_number": 1
+      }
+    },
+    {
+      "index": 4,
+      "name": "比较",
+      "category": "content",
+      "placeholders": [
+        {
+          "idx": 0,
+          "type": "TITLE",
+          "position": {
+            "left_inches": 0.667,
+            "top_inches": 0.3,
+            "width_inches": 12.003,
+            "height_inches": 1.25
+          },
+          "default_paragraph": {
+            "level": 0
+          }
+        },
+        {
+          "idx": 1,
+          "type": "BODY",
+          "position": {
+            "left_inches": 0.667,
+            "top_inches": 1.679,
+            "width_inches": 5.893,
+            "height_inches": 0.7
+          },
+          "default_paragraph": {
+            "level": 0
+          }
+        },
+        {
+          "idx": 2,
+          "type": "OBJECT",
+          "position": {
+            "left_inches": 0.667,
+            "top_inches": 2.378,
+            "width_inches": 5.893,
+            "height_inches": 4.321
+          },
+          "default_paragraph": {
+            "level": 0
+          }
+        },
+        {
+          "idx": 3,
+          "type": "BODY",
+          "position": {
+            "left_inches": 6.775,
+            "top_inches": 1.679,
+            "width_inches": 5.895,
+            "height_inches": 0.7
+          },
+          "default_paragraph": {
+            "level": 0
+          }
+        },
+        {
+          "idx": 4,
+          "type": "OBJECT",
+          "position": {
+            "left_inches": 6.775,
+            "top_inches": 2.378,
+            "width_inches": 5.895,
+            "height_inches": 4.321
+          },
+          "default_paragraph": {
+            "level": 0
+          }
+        },
+        {
+          "idx": 10,
+          "type": "DATE",
+          "position": {
+            "left_inches": 0.667,
+            "top_inches": 6.951,
+            "width_inches": 3.112,
+            "height_inches": 0.399
+          },
+          "default_paragraph": {
+            "level": 0
+          }
+        },
+        {
+          "idx": 11,
+          "type": "FOOTER",
+          "position": {
+            "left_inches": 4.557,
+            "top_inches": 6.951,
+            "width_inches": 4.223,
+            "height_inches": 0.399
+          },
+          "default_paragraph": {
+            "level": 0
+          }
+        },
+        {
+          "idx": 12,
+          "type": "SLIDE_NUMBER",
+          "position": {
+            "left_inches": 9.558,
+            "top_inches": 6.951,
+            "width_inches": 3.112,
+            "height_inches": 0.399
+          },
+          "default_paragraph": {
+            "level": 0
+          }
+        }
+      ],
+      "other_shapes": [],
+      "signature": {
+        "title": 1,
+        "body": 2,
+        "object": 2,
+        "date": 1,
+        "footer": 1,
+        "slide_number": 1
+      }
+    },
+    {
+      "index": 5,
+      "name": "仅标题",
+      "category": "content",
+      "placeholders": [
+        {
+          "idx": 0,
+          "type": "TITLE",
+          "position": {
+            "left_inches": 0.667,
+            "top_inches": 0.3,
+            "width_inches": 12.003,
+            "height_inches": 1.25
+          },
+          "default_paragraph": {
+            "level": 0
+          }
+        },
+        {
+          "idx": 10,
+          "type": "DATE",
+          "position": {
+            "left_inches": 0.667,
+            "top_inches": 6.951,
+            "width_inches": 3.112,
+            "height_inches": 0.399
+          },
+          "default_paragraph": {
+            "level": 0
+          }
+        },
+        {
+          "idx": 11,
+          "type": "FOOTER",
+          "position": {
+            "left_inches": 4.557,
+            "top_inches": 6.951,
+            "width_inches": 4.223,
+            "height_inches": 0.399
+          },
+          "default_paragraph": {
+            "level": 0
+          }
+        },
+        {
+          "idx": 12,
+          "type": "SLIDE_NUMBER",
+          "position": {
+            "left_inches": 9.558,
+            "top_inches": 6.951,
+            "width_inches": 3.112,
+            "height_inches": 0.399
+          },
+          "default_paragraph": {
+            "level": 0
+          }
+        }
+      ],
+      "other_shapes": [],
+      "signature": {
+        "title": 1,
+        "date": 1,
+        "footer": 1,
+        "slide_number": 1
+      }
+    },
+    {
+      "index": 6,
+      "name": "空白",
+      "category": "content",
+      "placeholders": [
+        {
+          "idx": 10,
+          "type": "DATE",
+          "position": {
+            "left_inches": 0.667,
+            "top_inches": 6.951,
+            "width_inches": 3.112,
+            "height_inches": 0.399
+          },
+          "default_paragraph": {
+            "level": 0
+          }
+        },
+        {
+          "idx": 11,
+          "type": "FOOTER",
+          "position": {
+            "left_inches": 4.557,
+            "top_inches": 6.951,
+            "width_inches": 4.223,
+            "height_inches": 0.399
+          },
+          "default_paragraph": {
+            "level": 0
+          }
+        },
+        {
+          "idx": 12,
+          "type": "SLIDE_NUMBER",
+          "position": {
+            "left_inches": 9.558,
+            "top_inches": 6.951,
+            "width_inches": 3.112,
+            "height_inches": 0.399
+          },
+          "default_paragraph": {
+            "level": 0
+          }
+        }
+      ],
+      "other_shapes": [],
+      "signature": {
+        "date": 1,
+        "footer": 1,
+        "slide_number": 1
+      }
+    },
+    {
+      "index": 7,
+      "name": "内容与标题",
+      "category": "content",
+      "placeholders": [
+        {
+          "idx": 0,
+          "type": "TITLE",
+          "position": {
+            "left_inches": 0.667,
+            "top_inches": 0.299,
+            "width_inches": 4.388,
+            "height_inches": 1.271
+          },
+          "default_paragraph": {
+            "level": 0
+          }
+        },
+        {
+          "idx": 1,
+          "type": "OBJECT",
+          "position": {
+            "left_inches": 5.214,
+            "top_inches": 0.299,
+            "width_inches": 7.456,
+            "height_inches": 6.401
+          },
+          "default_paragraph": {
+            "level": 0
+          }
+        },
+        {
+          "idx": 2,
+          "type": "BODY",
+          "position": {
+            "left_inches": 0.667,
+            "top_inches": 1.569,
+            "width_inches": 4.388,
+            "height_inches": 5.13
+          },
+          "default_paragraph": {
+            "level": 0
+          }
+        },
+        {
+          "idx": 10,
+          "type": "DATE",
+          "position": {
+            "left_inches": 0.667,
+            "top_inches": 6.951,
+            "width_inches": 3.112,
+            "height_inches": 0.399
+          },
+          "default_paragraph": {
+            "level": 0
+          }
+        },
+        {
+          "idx": 11,
+          "type": "FOOTER",
+          "position": {
+            "left_inches": 4.557,
+            "top_inches": 6.951,
+            "width_inches": 4.223,
+            "height_inches": 0.399
+          },
+          "default_paragraph": {
+            "level": 0
+          }
+        },
+        {
+          "idx": 12,
+          "type": "SLIDE_NUMBER",
+          "position": {
+            "left_inches": 9.558,
+            "top_inches": 6.951,
+            "width_inches": 3.112,
+            "height_inches": 0.399
+          },
+          "default_paragraph": {
+            "level": 0
+          }
+        }
+      ],
+      "other_shapes": [],
+      "signature": {
+        "title": 1,
+        "object": 1,
+        "body": 1,
+        "date": 1,
+        "footer": 1,
+        "slide_number": 1
+      }
+    },
+    {
+      "index": 8,
+      "name": "图片与标题",
+      "category": "content",
+      "placeholders": [
+        {
+          "idx": 0,
+          "type": "TITLE",
+          "position": {
+            "left_inches": 2.614,
+            "top_inches": 5.25,
+            "width_inches": 8.002,
+            "height_inches": 0.62
+          },
+          "default_paragraph": {
+            "level": 0
+          }
+        },
+        {
+          "idx": 1,
+          "type": "PICTURE",
+          "position": {
+            "left_inches": 2.614,
+            "top_inches": 0.67,
+            "width_inches": 8.002,
+            "height_inches": 4.5
+          },
+          "default_paragraph": {
+            "level": 0
+          }
+        },
+        {
+          "idx": 2,
+          "type": "BODY",
+          "position": {
+            "left_inches": 2.614,
+            "top_inches": 5.87,
+            "width_inches": 8.002,
+            "height_inches": 0.88
+          },
+          "default_paragraph": {
+            "level": 0
+          }
+        },
+        {
+          "idx": 10,
+          "type": "DATE",
+          "position": {
+            "left_inches": 0.667,
+            "top_inches": 6.951,
+            "width_inches": 3.112,
+            "height_inches": 0.399
+          },
+          "default_paragraph": {
+            "level": 0
+          }
+        },
+        {
+          "idx": 11,
+          "type": "FOOTER",
+          "position": {
+            "left_inches": 4.557,
+            "top_inches": 6.951,
+            "width_inches": 4.223,
+            "height_inches": 0.399
+          },
+          "default_paragraph": {
+            "level": 0
+          }
+        },
+        {
+          "idx": 12,
+          "type": "SLIDE_NUMBER",
+          "position": {
+            "left_inches": 9.558,
+            "top_inches": 6.951,
+            "width_inches": 3.112,
+            "height_inches": 0.399
+          },
+          "default_paragraph": {
+            "level": 0
+          }
+        }
+      ],
+      "other_shapes": [],
+      "signature": {
+        "title": 1,
+        "picture": 1,
+        "body": 1,
+        "date": 1,
+        "footer": 1,
+        "slide_number": 1
+      }
+    },
+    {
+      "index": 9,
+      "name": "标题和竖排文字",
+      "category": "content",
+      "placeholders": [
+        {
+          "idx": 0,
+          "type": "TITLE",
+          "position": {
+            "left_inches": 0.667,
+            "top_inches": 0.3,
+            "width_inches": 12.003,
+            "height_inches": 1.25
+          },
+          "default_paragraph": {
+            "level": 0
+          }
+        },
+        {
+          "idx": 1,
+          "type": "BODY",
+          "position": {
+            "left_inches": 0.667,
+            "top_inches": 1.75,
+            "width_inches": 12.003,
+            "height_inches": 4.95
+          },
+          "default_paragraph": {
+            "level": 0
+          }
+        },
+        {
+          "idx": 10,
+          "type": "DATE",
+          "position": {
+            "left_inches": 0.667,
+            "top_inches": 6.951,
+            "width_inches": 3.112,
+            "height_inches": 0.399
+          },
+          "default_paragraph": {
+            "level": 0
+          }
+        },
+        {
+          "idx": 11,
+          "type": "FOOTER",
+          "position": {
+            "left_inches": 4.557,
+            "top_inches": 6.951,
+            "width_inches": 4.223,
+            "height_inches": 0.399
+          },
+          "default_paragraph": {
+            "level": 0
+          }
+        },
+        {
+          "idx": 12,
+          "type": "SLIDE_NUMBER",
+          "position": {
+            "left_inches": 9.558,
+            "top_inches": 6.951,
+            "width_inches": 3.112,
+            "height_inches": 0.399
+          },
+          "default_paragraph": {
+            "level": 0
+          }
+        }
+      ],
+      "other_shapes": [],
+      "signature": {
+        "title": 1,
+        "body": 1,
+        "date": 1,
+        "footer": 1,
+        "slide_number": 1
+      }
+    },
+    {
+      "index": 10,
+      "name": "垂直排列标题与文本",
+      "category": "content",
+      "placeholders": [
+        {
+          "idx": 0,
+          "type": "TITLE",
+          "position": {
+            "left_inches": 9.669,
+            "top_inches": 0.3,
+            "width_inches": 3.001,
+            "height_inches": 6.399
+          },
+          "default_paragraph": {
+            "level": 0
+          }
+        },
+        {
+          "idx": 1,
+          "type": "BODY",
+          "position": {
+            "left_inches": 0.667,
+            "top_inches": 0.3,
+            "width_inches": 8.78,
+            "height_inches": 6.399
+          },
+          "default_paragraph": {
+            "level": 0
+          }
+        },
+        {
+          "idx": 10,
+          "type": "DATE",
+          "position": {
+            "left_inches": 0.667,
+            "top_inches": 6.951,
+            "width_inches": 3.112,
+            "height_inches": 0.399
+          },
+          "default_paragraph": {
+            "level": 0
+          }
+        },
+        {
+          "idx": 11,
+          "type": "FOOTER",
+          "position": {
+            "left_inches": 4.557,
+            "top_inches": 6.951,
+            "width_inches": 4.223,
+            "height_inches": 0.399
+          },
+          "default_paragraph": {
+            "level": 0
+          }
+        },
+        {
+          "idx": 12,
+          "type": "SLIDE_NUMBER",
+          "position": {
+            "left_inches": 9.558,
+            "top_inches": 6.951,
+            "width_inches": 3.112,
+            "height_inches": 0.399
+          },
+          "default_paragraph": {
+            "level": 0
+          }
+        }
+      ],
+      "other_shapes": [],
+      "signature": {
+        "title": 1,
+        "body": 1,
+        "date": 1,
+        "footer": 1,
+        "slide_number": 1
+      }
+    }
+  ],
+  "signature_lookup": {
+    "center_title:1_date:1_footer:1_slide_number:1_subtitle:1": [
+      {
+        "index": 0,
+        "name": "标题幻灯片"
+      }
+    ],
+    "date:1_footer:1_object:1_slide_number:1_title:1": [
+      {
+        "index": 1,
+        "name": "标题和内容"
+      }
+    ],
+    "body:1_date:1_footer:1_slide_number:1_title:1": [
+      {
+        "index": 2,
+        "name": "节标题"
+      },
+      {
+        "index": 9,
+        "name": "标题和竖排文字"
+      },
+      {
+        "index": 10,
+        "name": "垂直排列标题与文本"
+      }
+    ],
+    "date:1_footer:1_object:2_slide_number:1_title:1": [
+      {
+        "index": 3,
+        "name": "两栏内容"
+      }
+    ],
+    "body:2_date:1_footer:1_object:2_slide_number:1_title:1": [
+      {
+        "index": 4,
+        "name": "比较"
+      }
+    ],
+    "date:1_footer:1_slide_number:1_title:1": [
+      {
+        "index": 5,
+        "name": "仅标题"
+      }
+    ],
+    "date:1_footer:1_slide_number:1": [
+      {
+        "index": 6,
+        "name": "空白"
+      }
+    ],
+    "body:1_date:1_footer:1_object:1_slide_number:1_title:1": [
+      {
+        "index": 7,
+        "name": "内容与标题"
+      }
+    ],
+    "body:1_date:1_footer:1_picture:1_slide_number:1_title:1": [
+      {
+        "index": 8,
+        "name": "图片与标题"
+      }
+    ]
+  }
+}

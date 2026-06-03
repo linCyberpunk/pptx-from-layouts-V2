@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 140" role="img" aria-label="Benefit card">
+  <rect x="6" y="6" width="228" height="128" rx="16" fill="#FFFFFF" stroke="#D6E4F5" stroke-width="3"/>
+  <rect x="6" y="6" width="228" height="12" rx="6" fill="#4776D0"/>
+  <circle cx="42" cy="52" r="18" fill="#E8F7EF"/>
+  <path d="M34 52l6 6 12-14" fill="none" stroke="#18A058" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="78" y="38" width="96" height="12" rx="6" fill="#0B1F35"/>
+  <rect x="78" y="62" width="128" height="9" rx="4.5" fill="#D6E4F5"/>
+  <rect x="78" y="82" width="98" height="9" rx="4.5" fill="#D6E4F5"/>
+  <rect x="78" y="104" width="62" height="18" rx="9" fill="#EAF4FD"/>
+</svg>
