@@ -688,7 +688,7 @@ def create_continuation_slides(
                 table_overflow['rows_per_slide'],
             )
 
-    # Count-based split to align with the 3042 auto-beautify renderer, which
+    # Count-based split to align with the auto-beautify renderer, which
     # intentionally shows up to four evenly distributed bullets per content page for readability.
     content = slide_data.get('content', {}) or {}
     body_items = content.get('body', [])

@@ -119,16 +119,51 @@ class ParseIssue:
     message: str
     line_content: str = ""
     is_fatal: bool = False
+    hint: str = ""
+    doc_anchor: str = ""
 
     def __str__(self):
         prefix = "ERROR" if self.is_fatal else "Warning"
         loc = f"Line {self.line_num}"
         if self.slide_num > 0:
             loc += f" (Slide {self.slide_num})"
+        parts = [f"{prefix} at {loc}: {self.message}"]
         if self.line_content:
-            content_preview = self.line_content[:50] + ('...' if len(self.line_content) > 50 else '')
-            return f"{prefix} at {loc}: {self.message}\n  Content: {content_preview}"
-        return f"{prefix} at {loc}: {self.message}"
+            content_preview = self.line_content[:80] + ('...' if len(self.line_content) > 80 else '')
+            parts.append(f"  > {content_preview}")
+        if self.hint:
+            parts.append(f"  Hint: {self.hint}")
+        if self.doc_anchor:
+            parts.append(f"  See: rules/outline-format.md#{self.doc_anchor}")
+        return "\n".join(parts)
+
+
+class OutlineParseError(Exception):
+    """Raised in strict mode when parsing encounters any issue.
+
+    Carries the underlying ParseIssue or SkippedSlide for callers that want
+    structured access to line_num, hint, doc_anchor.
+    """
+
+    def __init__(self, message: str, *, line_num: int = 0, line_content: str = "",
+                 hint: str = "", doc_anchor: str = "", source=None):
+        super().__init__(message)
+        self.line_num = line_num
+        self.line_content = line_content
+        self.hint = hint
+        self.doc_anchor = doc_anchor
+        self.source = source
+
+    def format(self) -> str:
+        parts = [f"Outline parse error at line {self.line_num}: {self.args[0]}"]
+        if self.line_content:
+            preview = self.line_content[:80] + ('...' if len(self.line_content) > 80 else '')
+            parts.append(f"  > {preview}")
+        if self.hint:
+            parts.append(f"  Hint: {self.hint}")
+        if self.doc_anchor:
+            parts.append(f"  See: rules/outline-format.md#{self.doc_anchor}")
+        return "\n".join(parts)
 
 
 @dataclass
@@ -362,6 +397,11 @@ class ParseContext:
     # Content recovery integration (optional)
     content_recovery: "ContentRecovery | None" = None
 
+    # When True, any add_error/add_warning/add_skipped_slide raises OutlineParseError
+    # immediately so callers get a precise, terminating error instead of
+    # silent-skip + summary report.
+    strict: bool = False
+
     def set_source_content(self, content: str):
         """Set the source content for context extraction."""
         self._source_lines = content.split('\n')
@@ -430,25 +470,71 @@ class ParseContext:
                 raw_content=raw_content[:500] if raw_content else "",
             )
 
-    def add_error(self, message: str, line_content: str = "", fatal: bool = False):
-        """Record a parsing error."""
-        self.issues.append(ParseIssue(
-            line_num=self.line_num,
-            slide_num=self.current_slide_num,
-            message=message,
-            line_content=line_content,
-            is_fatal=fatal
-        ))
+        if self.strict:
+            anchor = "visual-type-declaration" if category == "visual_type" \
+                else "column-blocks" if category == "column" \
+                else "tables" if category == "table" \
+                else "basic-structure"
+            raise OutlineParseError(
+                f"Slide {slide_num} skipped: {error}",
+                line_num=error_line or self.line_num,
+                line_content=self._get_line_content(error_line or self.line_num),
+                hint=suggested_fix,
+                doc_anchor=anchor,
+                source=self.skipped_slides[-1],
+            )
 
-    def add_warning(self, message: str, line_content: str = ""):
-        """Record a non-fatal warning."""
-        self.issues.append(ParseIssue(
+    def add_error(self, message: str, line_content: str = "", fatal: bool = False,
+                  hint: str = "", doc_anchor: str = ""):
+        """Record a parsing error.
+
+        In strict mode, raises OutlineParseError immediately for fatal errors.
+        """
+        issue = ParseIssue(
             line_num=self.line_num,
             slide_num=self.current_slide_num,
             message=message,
-            line_content=line_content,
-            is_fatal=False
-        ))
+            line_content=line_content or self._get_line_content(self.line_num),
+            is_fatal=fatal,
+            hint=hint,
+            doc_anchor=doc_anchor,
+        )
+        self.issues.append(issue)
+        if self.strict:
+            raise OutlineParseError(
+                message,
+                line_num=issue.line_num,
+                line_content=issue.line_content,
+                hint=hint,
+                doc_anchor=doc_anchor,
+                source=issue,
+            )
+
+    def add_warning(self, message: str, line_content: str = "",
+                    hint: str = "", doc_anchor: str = ""):
+        """Record a non-fatal warning.
+
+        In strict mode, warnings are also escalated to OutlineParseError.
+        """
+        issue = ParseIssue(
+            line_num=self.line_num,
+            slide_num=self.current_slide_num,
+            message=message,
+            line_content=line_content or self._get_line_content(self.line_num),
+            is_fatal=False,
+            hint=hint,
+            doc_anchor=doc_anchor,
+        )
+        self.issues.append(issue)
+        if self.strict:
+            raise OutlineParseError(
+                message,
+                line_num=issue.line_num,
+                line_content=issue.line_content,
+                hint=hint,
+                doc_anchor=doc_anchor,
+                source=issue,
+            )
 
     @property
     def errors(self) -> list:
@@ -1114,14 +1200,20 @@ def create_title_slide_from_preamble(preamble_lines: list[str], ctx: ParseContex
     return slide
 
 
-def parse_outline(content: str) -> tuple[list[dict], ParseContext]:
+def parse_outline(content: str, strict: bool = False) -> tuple[list[dict], ParseContext]:
     """Parse markdown outline into slide array using state machine.
+
+    Args:
+        content: Raw outline markdown.
+        strict: When True, the first parsing issue (error, warning, or skipped
+                slide) raises OutlineParseError. Default False keeps the
+                existing skip-and-log behavior, returning all issues on ctx.
 
     Returns:
         Tuple of (slides list, ParseContext) - check ctx.has_fatal_errors
     """
     content = content.lstrip('\ufeff')
-    ctx = ParseContext()
+    ctx = ParseContext(strict=strict)
     slides = []
     lines = content.split('\n')
 
@@ -3762,14 +3854,20 @@ def select_ic_layout(slide: dict) -> dict:
 # MAIN PIPELINE
 # =============================================================================
 
-def process_outline(outline_content: str) -> tuple[dict, ParseContext]:
+def process_outline(outline_content: str, strict: bool = False) -> tuple[dict, ParseContext]:
     """Full pipeline: parse outline and assign IC layouts.
+
+    Args:
+        outline_content: Raw markdown outline text.
+        strict: If True, the first parsing issue raises OutlineParseError
+                instead of being collected silently. Default False keeps
+                backward-compatible skip-and-log behavior.
 
     Returns:
         Tuple of (result dict, ParseContext)
     """
     # Parse outline with hardened parser
-    slides, ctx = parse_outline(outline_content)
+    slides, ctx = parse_outline(outline_content, strict=strict)
 
     # Assign layouts and collect additional warnings
     legacy_warnings = []  # For backward compat with _meta.warnings
@@ -4108,7 +4206,8 @@ def main():
     parser.add_argument('--compact', action='store_true',
                         help='Compact JSON output')
     parser.add_argument('--strict', action='store_true',
-                        help='Exit on any parsing warnings (not just errors)')
+                        help='Abort on the first parsing issue (error, warning, or skipped slide) '
+                             'with a precise OutlineParseError instead of skip-and-log')
     parser.add_argument('--validate-only', action='store_true',
                         help='Validate outline without writing output file')
     parser.add_argument('--include-recovered', action='store_true',
@@ -4180,14 +4279,22 @@ def main():
             sys.exit(1)
 
     # Process with hardened parser
-    if perf_ctx:
-        with perf_ctx.phase("parse_outline"):
-            result, ctx = process_outline(outline)
-    else:
-        result, ctx = process_outline(outline)
+    try:
+        if perf_ctx:
+            with perf_ctx.phase("parse_outline"):
+                result, ctx = process_outline(outline, strict=args.strict)
+        else:
+            result, ctx = process_outline(outline, strict=args.strict)
+    except OutlineParseError as ope:
+        print(f"\n{'='*60}", file=sys.stderr)
+        print(f"Parsing aborted (--strict) for: {args.input}", file=sys.stderr)
+        print(f"{'='*60}", file=sys.stderr)
+        print(ope.format(), file=sys.stderr)
+        print(f"{'='*60}\n", file=sys.stderr)
+        sys.exit(2)
 
     # Report parsing issues
-    if ctx.issues:
+    if ctx.issues or ctx.skipped_slides:
         print(f"\n{'='*60}", file=sys.stderr)
         print(f"Parsing Report for: {args.input}", file=sys.stderr)
         print(f"{'='*60}", file=sys.stderr)
@@ -4199,7 +4306,8 @@ def main():
         print(f"Aborting: {len(ctx.errors)} fatal error(s) found.", file=sys.stderr)
         sys.exit(1)
 
-    # In strict mode, warnings also cause exit
+    # In strict mode (rare reach: only if strict raised was disabled mid-flight),
+    # any remaining warnings still cause exit.
     if args.strict and ctx.warnings:
         print(f"Aborting (--strict mode): {len(ctx.warnings)} warning(s) found.", file=sys.stderr)
         sys.exit(1)

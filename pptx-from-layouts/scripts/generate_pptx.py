@@ -33,6 +33,7 @@ from pptx.enum.shapes import PP_PLACEHOLDER, MSO_SHAPE
 from pptx.enum.dml import MSO_LINE_DASH_STYLE
 from pptx.enum.text import PP_ALIGN
 from pptx.dml.color import RGBColor
+from lxml import etree
 
 # Set up paths for skill's local modules
 _SCRIPT_DIR = Path(__file__).resolve().parent
@@ -95,6 +96,47 @@ def set_template_config(config: "TemplateConfig | None"):
     """Set the template config."""
     global _template_config
     _template_config = config
+
+
+def _xml_local_name(element) -> str:
+    try:
+        return etree.QName(element).localname
+    except Exception:
+        return str(getattr(element, "tag", ""))
+
+
+def clear_presentation_sections(prs) -> int:
+    """Remove PowerPoint section metadata inherited from the template.
+
+    Template decks often contain named sections such as "封面页" or "THANKS".
+    Deleting all slides does not remove the presentation-level p14:sectionLst,
+    so generated reports otherwise inherit those section labels in PowerPoint's
+    left navigation pane.
+    """
+    try:
+        presentation = getattr(prs.part, "presentation", None)
+        root = getattr(presentation, "_element", presentation)
+        if root is None:
+            return 0
+    except Exception:
+        return 0
+
+    removed = 0
+    for section_lst in list(root.iter()):
+        if _xml_local_name(section_lst) != "sectionLst":
+            continue
+        ext = section_lst.getparent()
+        if ext is not None and _xml_local_name(ext) == "ext":
+            parent = ext.getparent()
+            if parent is not None:
+                parent.remove(ext)
+                removed += 1
+                continue
+        parent = section_lst.getparent()
+        if parent is not None:
+            parent.remove(section_lst)
+            removed += 1
+    return removed
 
 
 def get_color_map() -> dict[str, str]:
@@ -5284,7 +5326,7 @@ def populate_slide(slide, slide_data: dict):
     # Discover placeholders from the actual slide at runtime
     placeholders = discover_placeholders(slide)
 
-    # Automatic beautify fallback.  This layer is used for the 3042 technology
+    # Automatic beautify fallback.  This layer is used when the selected
     # business template and any other template whose slide layouts are mostly
     # generic placeholders. It preserves the selected PPTX template as the base
     # while drawing clean cards/process/hero layouts programmatically.
@@ -6160,6 +6202,12 @@ def generate_presentation(
             warnings=slide_warnings,
             errors=slide_errors,
         ))
+
+    removed_sections = clear_presentation_sections(prs)
+    if removed_sections:
+        gen_warnings.append(
+            f"Removed {removed_sections} template section list(s) from presentation metadata"
+        )
 
     # Save presentation
     if perf_ctx and _HAS_PERFORMANCE:

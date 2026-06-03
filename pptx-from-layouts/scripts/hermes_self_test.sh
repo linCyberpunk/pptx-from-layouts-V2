@@ -73,11 +73,10 @@ MD
 cd "$SKILL_DIR"
 "$PYTHON_BIN" scripts/generate.py "$OUTLINE" \
   -o "$OUTPUT" \
-  --template templates/enterprise-blue-20260530.pptx \
-  --config templates/enterprise-blue-20260530-config.json \
+  --template templates/template1.pptx \
   --validate
 
-"$PYTHON_BIN" scripts/ingest.py "$OUTLINE" --output "$LAYOUT" --config templates/enterprise-blue-20260530-config.json >/dev/null
+"$PYTHON_BIN" scripts/ingest.py "$OUTLINE" --output "$LAYOUT" >/dev/null
 "$PYTHON_BIN" - <<'PY'
 import json
 from pathlib import Path
@@ -87,6 +86,6 @@ assert len(slides) >= 4, f"expected at least 4 slides, got {len(slides)}"
 assert any(s.get('visual_type') == 'kpi-dashboard' for s in slides), "kpi-dashboard slide not found"
 PY
 
-"$PYTHON_BIN" scripts/validate.py "$OUTPUT" --template templates/enterprise-blue-20260530.pptx || true
+"$PYTHON_BIN" scripts/validate.py "$OUTPUT" --template templates/template1.pptx || true
 ls -lh "$OUTPUT"
 echo "OK: generated $OUTPUT"

@@ -50,6 +50,37 @@ DEFAULT_THEME = {
     "dark_text": "0B1F35",
 }
 
+# Style parameters that drive the auto-beautify renderers. Override any subset
+# in template config under `auto_beautify.style.{geometry,fonts,decorators}` to
+# adapt to a different corporate visual identity without changing code.
+STYLE_DEFAULTS = {
+    "geometry": {
+        "card_radius": 0.08,         # inches; corner radius for rounded cards
+        "card_gap_x": 0.32,          # horizontal gap between adjacent cards
+        "card_gap_y": 0.36,          # vertical gap between stacked cards
+        "text_padding": 0.06,        # inner padding inside textboxes
+        "header_bar_height": 0.08,   # top accent bar height
+        "sidebar_width": 0.12,       # left-side colored strip width on cards
+        "badge_size": 0.44,          # status/number badge diameter
+        "line_width_pt": 1,          # default shape outline width (points)
+    },
+    "fonts": {
+        "cover_title_size": 40,      # title font on cover slides
+        "section_title_size": 32,    # section divider / hero title
+        "card_title_size": 18,       # card heading
+        "body_size": 14,             # generic body text
+        "caption_size": 11,          # captions, meta, step labels
+        "table_body_size": 11,       # table body cell text
+    },
+    "decorators": {
+        "show_top_bar": True,        # top accent bar across slide
+        "show_card_sidebar": True,   # left colored strip on each card
+        "show_progress_bar": True,   # progress/indicator bars on metric cards
+        "show_status_badge": True,   # numbered/status circles on cards
+        "show_bottom_divider": True, # bottom divider line on content slides
+    },
+}
+
 PLACEHOLDER_NOISE = (
     "点击输入", "添加标题", "包图网", "盗卖", "延时符", "click to add",
     "input title", "your text", "在此录入", "您的内容",
@@ -89,6 +120,47 @@ def _font(template_config: Any = None, kind: str = "body") -> str:
     except Exception:
         pass
     return "Microsoft YaHei"
+
+
+def _style(template_config: Any = None) -> dict:
+    """Return merged style dict (user-config overrides + STYLE_DEFAULTS).
+
+    Reads from template_config.auto_beautify.style.{geometry,fonts,decorators}.
+    Missing or partial overrides fall back to STYLE_DEFAULTS so renderers can
+    always assume every key is present.
+    """
+    merged = {
+        "geometry": dict(STYLE_DEFAULTS["geometry"]),
+        "fonts": dict(STYLE_DEFAULTS["fonts"]),
+        "decorators": dict(STYLE_DEFAULTS["decorators"]),
+    }
+    try:
+        ab = getattr(template_config, "auto_beautify", None)
+        if isinstance(ab, dict):
+            user_style = ab.get("style") or {}
+            for section in ("geometry", "fonts", "decorators"):
+                user_section = user_style.get(section) or {}
+                if isinstance(user_section, dict):
+                    merged[section].update(user_section)
+    except Exception:
+        pass
+    return merged
+
+
+def _get_style(theme: dict) -> dict:
+    """Pull the style sub-dict out of theme; fall back to defaults.
+
+    Renderers receive `theme` but not template_config; this lets them read
+    style without changing all their signatures.
+    """
+    style = theme.get("_style") if isinstance(theme, dict) else None
+    if not style:
+        return {
+            "geometry": dict(STYLE_DEFAULTS["geometry"]),
+            "fonts": dict(STYLE_DEFAULTS["fonts"]),
+            "decorators": dict(STYLE_DEFAULTS["decorators"]),
+        }
+    return style
 
 
 def _clean(text: Any) -> str:
@@ -310,17 +382,19 @@ def _resolve_bg_path(template_config: Any, kind: str) -> str | None:
     candidates = []
     if isinstance(bg_map, dict):
         candidates.extend([bg_map.get(kind), bg_map.get("default")])
-    # Hermes package default: backgrounds live next to template config.
+    # Backgrounds may live under templates/, or under assets/<pack>/media/, or
+    # anywhere relative to the skill root.  Search all reasonable roots so the
+    # config can stay portable.
     roots: list[Path] = []
     try:
-        # TemplateConfig from pydantic doesn't preserve config file path, so use
-        # HERMES_SKILL_DIR first and then this module's parent as fallback.
         env_root = os.environ.get("HERMES_SKILL_DIR")
         if env_root:
-            roots.append(Path(env_root) / "templates")
+            env_path = Path(env_root)
+            roots.extend([env_path, env_path / "templates"])
     except Exception:
         pass
-    roots.append(Path(__file__).resolve().parents[1] / "templates")
+    skill_root = Path(__file__).resolve().parents[1]
+    roots.extend([skill_root, skill_root / "templates"])
 
     for c in candidates:
         if not c:
@@ -336,17 +410,39 @@ def _resolve_bg_path(template_config: Any, kind: str) -> str | None:
     return None
 
 
+def _image_is_dark(path: str, threshold: int = 128) -> bool:
+    """Sample the average luminance of a background image.
+
+    Returns True when the image is dark enough that body text should switch to
+    a light foreground colour.  Failures fall back to False so callers keep
+    using the default light mode.
+    """
+    try:
+        from PIL import Image  # local import: PIL is optional at module import time
+        with Image.open(path) as im:
+            small = im.convert("L").resize((32, 32))
+            pixels = list(small.getdata())
+            if not pixels:
+                return False
+            avg = sum(pixels) / len(pixels)
+            return avg < threshold
+    except Exception:
+        return False
+
+
 def _background(slide, theme: dict[str, str], slide_data: dict | None = None, template_config: Any = None):
     """Apply a configured background image when available.
 
+    The deep/light mode for foreground text is decided by sampling the actual
+    background image luminance, so light text never lands on a light
+    background (or vice versa) just because the slide kind implied otherwise.
     If configured background assets are not present, this falls back to the
-    deterministic vector background.
+    deterministic vector background and forces dark mode for it.
     """
     kind = _background_kind(slide_data or {})
     bg_path = _resolve_bg_path(template_config, kind)
-    dark_kinds = {"cover", "closing"}
-    theme["_mode"] = "dark" if kind in dark_kinds else "light"
     if bg_path:
+        theme["_mode"] = "dark" if _image_is_dark(bg_path) else "light"
         slide.shapes.add_picture(bg_path, Inches(0), Inches(0), width=Inches(SLIDE_W), height=Inches(SLIDE_H))
         return
 
@@ -375,21 +471,24 @@ def _section_label(slide, label: str, theme: dict[str, str], font_name: str):
 
 
 def _title_bar(slide, title: str, theme: dict[str, str], font_name: str, subtitle: str = ""):
-    # Do not stamp internal engine names on business slides.  Use the real
-    # Use the selected template background plus a clean title treatment.
+    style = _get_style(theme)
+    fonts = style["fonts"]
+    deco = style["decorators"]
     title_color = theme["white"] if _is_dark_mode(theme) else theme.get("dark_text", "0B1F35")
     subtitle_color = theme["muted"] if _is_dark_mode(theme) else "365C7D"
     if not _is_dark_mode(theme):
-        # Light template pages need a subtle white strip for title readability.
         strip = _shape(slide, MSO_SHAPE.ROUNDED_RECTANGLE, 0.58, 0.38, 8.65, 1.05, fill="FFFFFF", line=None)
         try:
             strip.fill.transparency = 12
         except Exception:
             pass
-    _textbox(slide, _limit(title, 42), 0.72, 0.58, 9.8, 0.72, 26, title_color, True, font_name=font_name, max_chars=34)
-    _shape(slide, MSO_SHAPE.RECTANGLE, 0.75, 1.35, 1.18, 0.045, fill=theme["primary"], line=theme["primary"])
+    title_size = max(16, fonts.get("section_title_size", 32) - 6)
+    _textbox(slide, _limit(title, 42), 0.72, 0.58, 9.8, 0.72, title_size, title_color, True, font_name=font_name, max_chars=34)
+    if deco.get("show_top_bar", True):
+        _shape(slide, MSO_SHAPE.RECTANGLE, 0.75, 1.35, 1.18, 0.045, fill=theme["primary"], line=theme["primary"])
     if subtitle:
-        _textbox(slide, _limit(subtitle, 72), 2.1, 1.23, 7.4, 0.35, 11, subtitle_color, False, font_name=font_name)
+        _textbox(slide, _limit(subtitle, 72), 2.1, 1.44, 7.4, 0.35,
+                 fonts.get("caption_size", 11), subtitle_color, False, font_name=font_name)
 
 
 def _as_lines(value: Any) -> list[str]:
@@ -437,14 +536,18 @@ def _render_cover(slide, slide_data: dict, theme: dict[str, str], header_font: s
     title = content.get("title") or slide_data.get("title") or "演示文稿"
     subtitle = content.get("subtitle") or ""
     metadata = content.get("metadata") or []
-    _textbox(slide, _limit(title, 42), 0.95, 2.05, 8.9, 1.2, 36, theme["white"], True, font_name=header_font, max_chars=26)
+    style = _get_style(theme)
+    fonts = style["fonts"]
+    deco = style["decorators"]
+    cover_size = fonts.get("cover_title_size", 40)
+    _textbox(slide, _limit(title, 42), 0.95, 2.05, 8.9, 1.2, cover_size - 4, theme["white"], True, font_name=header_font, max_chars=26)
     if subtitle:
         _textbox(slide, _limit(subtitle, 68), 1.02, 3.28, 7.5, 0.48, 16, theme["muted"], False, font_name=body_font)
     if metadata:
         meta = "  ·  ".join(_limit(m, 24) for m in metadata[:3])
-        _textbox(slide, meta, 1.02, 5.88, 8.4, 0.38, 11, theme["muted"], False, font_name=body_font)
-    _shape(slide, MSO_SHAPE.RECTANGLE, 1.02, 3.95, 1.7, 0.06, fill=theme["primary"], line=theme["primary"])
-    _textbox(slide, "TECH BUSINESS PRESENTATION", 1.02, 4.18, 4.5, 0.3, 10, theme["cyan"], True, font_name=body_font)
+        _textbox(slide, meta, 1.02, 5.88, 8.4, 0.38, fonts.get("caption_size", 11), theme["muted"], False, font_name=body_font)
+    if deco.get("show_top_bar", True):
+        _shape(slide, MSO_SHAPE.RECTANGLE, 1.02, 3.95, 1.7, 0.06, fill=theme["primary"], line=theme["primary"])
 
 
 def _render_hero(slide, slide_data: dict, theme: dict[str, str], header_font: str, body_font: str):
@@ -453,11 +556,17 @@ def _render_hero(slide, slide_data: dict, theme: dict[str, str], header_font: st
     body = content.get("body") or []
     headline = content.get("headline") or slide_data.get("headline") or ""
     statement = headline or (body[0] if body else title)
+    style = _get_style(theme)
+    fonts = style["fonts"]
+    deco = style["decorators"]
     _section_label(slide, title, theme, body_font)
-    _shape(slide, MSO_SHAPE.RECTANGLE, 1.0, 2.15, 1.35, 0.08, fill=theme["primary"], line=theme["primary"])
-    _textbox(slide, _limit(statement, 86), 1.0, 2.42, 9.7, 1.65, 32, theme["white"], True, font_name=header_font, max_chars=42)
+    if deco.get("show_top_bar", True):
+        _shape(slide, MSO_SHAPE.RECTANGLE, 1.0, 2.15, 1.35, 0.08, fill=theme["primary"], line=theme["primary"])
+    _textbox(slide, _limit(statement, 86), 1.0, 2.42, 9.7, 1.65,
+             fonts.get("section_title_size", 32), theme["white"], True, font_name=header_font, max_chars=42)
     if len(body) > 1:
-        _multi_text(slide, body[1:4], 1.08, 4.45, 8.8, 1.15, 14, theme["muted"], body_font, bullet=False, max_items=3)
+        _multi_text(slide, body[1:4], 1.08, 4.45, 8.8, 1.15,
+                    fonts.get("body_size", 14), theme["muted"], body_font, bullet=False, max_items=3)
 
 
 def _surface_colors(theme: dict[str, str]) -> tuple[str, str, str, str]:
@@ -616,8 +725,20 @@ def _render_cards(slide, slide_data: dict, theme: dict[str, str], header_font: s
         columns = [{"number": 1, "header": "要点", "body": content.get("body", [])}]
 
     columns = columns[:6]
+    style = _get_style(theme)
+    geo, fonts, deco = style["geometry"], style["fonts"], style["decorators"]
     fill, line, title_color, body_color = _surface_colors(theme)
-    positions = _positions_for_rows(_card_row_sizes(len(columns)), 0.82, 1.86, 11.58, 4.86, 0.32, 0.36)
+    positions = _positions_for_rows(
+        _card_row_sizes(len(columns)),
+        0.82, 1.86, 11.58, 4.86,
+        geo["card_gap_x"], geo["card_gap_y"],
+    )
+
+    sidebar_w = geo["sidebar_width"]
+    badge_size = geo["badge_size"]
+    card_title_size = fonts["card_title_size"]
+    body_size = fonts["body_size"]
+    caption_size = fonts["caption_size"]
 
     for i, col in enumerate(columns):
         x, y, card_w, card_h = positions[i]
@@ -626,25 +747,29 @@ def _render_cards(slide, slide_data: dict, theme: dict[str, str], header_font: s
             card.fill.transparency = 2 if not _is_dark_mode(theme) else 0
         except Exception:
             pass
-        _shape(slide, MSO_SHAPE.RECTANGLE, x, y, 0.12, card_h, fill=theme["primary"], line=theme["primary"])
-        _status_chip(slide, "FOCUS", x + card_w - 0.92, y + 0.20, 0.66, theme, body_font)
-        badge = str(col.get("number") or i + 1).zfill(2)
-        _shape(slide, MSO_SHAPE.OVAL, x + 0.22, y + 0.20, 0.44, 0.44, fill=theme["primary"], line=theme["primary"])
-        _textbox(slide, badge, x + 0.235, y + 0.285, 0.41, 0.22, 10, theme["white"], True, PP_ALIGN.CENTER, body_font)
-        _textbox(slide, _clean(col.get("header") or col.get("title") or ""), x + 0.78, y + 0.16, card_w - 0.98, 0.48,
-                 16 if card_w < 4.2 else 18, title_color, True, font_name=header_font, max_chars=18 if card_w < 4.2 else 26)
-        _shape(slide, MSO_SHAPE.RECTANGLE, x + 0.24, y + 0.78, min(1.15, card_w - 0.5), 0.035, fill=theme["primary"], line=theme["primary"])
+        if deco["show_card_sidebar"]:
+            _shape(slide, MSO_SHAPE.RECTANGLE, x, y, sidebar_w, card_h, fill=theme["primary"], line=theme["primary"])
+        if deco["show_status_badge"]:
+            badge = str(col.get("number") or i + 1).zfill(2)
+            _shape(slide, MSO_SHAPE.OVAL, x + 0.22, y + 0.20, badge_size, badge_size, fill=theme["primary"], line=theme["primary"])
+            _textbox(slide, badge, x + 0.235, y + 0.285, badge_size - 0.03, 0.22, caption_size - 1,
+                     theme["white"], True, PP_ALIGN.CENTER, body_font)
+        title_x_offset = 0.78 if deco["show_status_badge"] else (sidebar_w + 0.18)
+        _textbox(slide, _clean(col.get("header") or col.get("title") or ""), x + title_x_offset, y + 0.16,
+                 card_w - title_x_offset - 0.20, 0.48,
+                 max(14, card_title_size - 2) if card_w < 4.2 else card_title_size,
+                 title_color, True, font_name=header_font, max_chars=18 if card_w < 4.2 else 26)
+        if deco["show_bottom_divider"]:
+            _shape(slide, MSO_SHAPE.RECTANGLE, x + 0.24, y + 0.78, min(1.15, card_w - 0.5), 0.035,
+                   fill=theme["primary"], line=theme["primary"])
         body = col.get("body") or col.get("intro") or []
         if isinstance(body, str):
             body = [b.strip("-•") for b in body.splitlines() if b.strip()]
         max_items = 3 if card_h < 2.45 else 4
         _multi_text(slide, list(body), x + 0.30, y + 0.98, card_w - 0.58, card_h - 1.15,
-                    12 if card_w < 4.2 else 13, body_color, body_font, True, max_items,
+                    max(10, body_size - 2) if card_w < 4.2 else max(11, body_size - 1),
+                    body_color, body_font, True, max_items,
                     fit_chars=118 if card_w < 4.2 else 165, min_size=10, space_after=4)
-        _shape(slide, MSO_SHAPE.RECTANGLE, x + 0.30, y + card_h - 0.34, card_w - 0.60, 0.035,
-               fill="DCEBFA" if not _is_dark_mode(theme) else theme["panel"], line=None)
-        _shape(slide, MSO_SHAPE.RECTANGLE, x + 0.30, y + card_h - 0.34, (card_w - 0.60) * (0.45 + min(i, 3) * 0.12), 0.035,
-               fill=theme["primary"], line=theme["primary"])
 
 
 def _render_comparison(slide, slide_data: dict, theme: dict[str, str], header_font: str, body_font: str):
@@ -674,23 +799,22 @@ def _render_comparison(slide, slide_data: dict, theme: dict[str, str], header_fo
         panel_fill = fill if i % 2 == 0 else ("F4F8FD" if not _is_dark_mode(theme) else theme["panel"])
         _shape(slide, MSO_SHAPE.ROUNDED_RECTANGLE, x, y, card_w, card_h, fill=panel_fill, line=line)
         _shape(slide, MSO_SHAPE.RECTANGLE, x, y, card_w, 0.16, fill=theme["primary"], line=theme["primary"])
-        label = "CURRENT" if i == 0 else ("TARGET" if i == 1 else f"OPTION {i + 1}")
-        _status_chip(slide, label, x + 0.34, y + 0.24, 0.88, theme, body_font)
-        _textbox(slide, _clean(col.get("header") or f"对比项 {i + 1}"), x + 0.34, y + 0.42, card_w - 0.68, 0.48,
+        _textbox(slide, _clean(col.get("header") or f"对比项 {i + 1}"), x + 0.34, y + 0.34, card_w - 0.68, 0.52,
                  18 if card_w >= 4.6 else 15, title_color, True, PP_ALIGN.CENTER, header_font, max_chars=22)
         body = col.get("body") or []
         if isinstance(body, str):
             body = [b.strip("-•") for b in body.splitlines() if b.strip()]
-        _multi_text(slide, list(body), x + 0.46, y + 1.18, card_w - 0.92, card_h - 1.45,
+        _multi_text(slide, list(body), x + 0.46, y + 1.05, card_w - 0.92, card_h - 1.25,
                     13 if card_w >= 4.6 else 11, body_color, body_font, True, 5,
                     fit_chars=180 if card_w >= 4.6 else 115, min_size=10, space_after=5)
-        _mini_trend(slide, x + card_w - 1.22, y + card_h - 0.78, 0.82, 0.38, i, theme)
 
-    _shape(slide, MSO_SHAPE.ROUNDED_RECTANGLE, 1.20, 6.34, 10.90, 0.42,
-           fill=theme["panel_2"] if _is_dark_mode(theme) else "EAF4FD", line=theme["primary"])
-    _textbox(slide, "对比结论", 1.48, 6.405, 1.05, 0.16, 10, theme["primary"], True, font_name=header_font)
-    _textbox(slide, "优先选择可复制、可度量、可持续优化的方案，并保留人工兜底机制。", 2.42, 6.39, 8.90, 0.20,
-             10, body_color, False, font_name=body_font, max_chars=70)
+    conclusion = _clean(content.get("conclusion") or content.get("summary") or "")
+    if conclusion:
+        _shape(slide, MSO_SHAPE.ROUNDED_RECTANGLE, 1.20, 6.34, 10.90, 0.42,
+               fill=theme["panel_2"] if _is_dark_mode(theme) else "EAF4FD", line=theme["primary"])
+        _textbox(slide, "对比结论", 1.48, 6.405, 1.05, 0.16, 10, theme["primary"], True, font_name=header_font)
+        _textbox(slide, conclusion, 2.42, 6.39, 8.90, 0.20,
+                 10, body_color, False, font_name=body_font, max_chars=70)
 
 def _metric_items_from_slide(slide_data: dict) -> tuple[list[dict], str]:
     content = slide_data.get("content") or {}
@@ -753,27 +877,32 @@ def _render_kpi_dashboard(slide, slide_data: dict, theme: dict[str, str], header
         ]
 
     fill, line, title_color, body_color = _surface_colors(theme)
+    style = _get_style(theme)
+    fonts = style["fonts"]
+    deco = style["decorators"]
     positions = _positions_for_rows(_card_row_sizes(len(metrics)), 0.82, 1.76, 11.58, 4.45, 0.32, 0.34)
     for i, item in enumerate(metrics):
         x, y, card_w, card_h = positions[i]
         _shape(slide, MSO_SHAPE.ROUNDED_RECTANGLE, x, y, card_w, card_h, fill=fill, line=line)
-        _shape(slide, MSO_SHAPE.RECTANGLE, x + 0.24, y + 0.22, 0.08, card_h - 0.44, fill=theme["primary"], line=theme["primary"])
+        if deco.get("show_card_sidebar", True):
+            _shape(slide, MSO_SHAPE.RECTANGLE, x + 0.24, y + 0.22, 0.08, card_h - 0.44, fill=theme["primary"], line=theme["primary"])
         _textbox(slide, item.get("label") or f"指标{i + 1}", x + 0.48, y + 0.25, card_w - 1.58, 0.35,
                  12 if card_w < 4.2 else 13, title_color, True, font_name=header_font, max_chars=18)
         is_ok = (_metric_ratio(item.get("value")) or 0) >= 0.85
         asset_name = "status-ok" if is_ok else "status-watch"
         status_slot = slot_inside_card(x, y, card_w, card_h, "card.status_icon") if _HAS_LOCAL_ASSETS else None
         placed_asset = bool(status_slot and _try_asset(slide, asset_name, status_slot, occupied=None))
-        if not placed_asset:
+        if not placed_asset and deco.get("show_status_badge", True):
             chip_text = "正常" if is_ok else "关注"
             _status_chip(slide, chip_text, x + card_w - 0.96, y + 0.22, 0.62, theme, body_font)
         _textbox(slide, item.get("value") or "-", x + 0.48, y + 0.78, card_w - 0.72, 0.82,
                  25 if card_w < 4.2 else 31, theme["primary"], True, font_name=header_font, max_chars=18)
-        _progress_bar(slide, x + 0.50, y + card_h - 0.58, card_w - 1.00, 0.07, _metric_ratio(item.get("value")), theme)
+        if deco.get("show_progress_bar", True):
+            _progress_bar(slide, x + 0.50, y + card_h - 0.58, card_w - 1.00, 0.07, _metric_ratio(item.get("value")), theme)
         desc = item.get("description") or ""
         if desc:
             _textbox(slide, desc, x + 0.50, y + 1.72, card_w - 0.78, max(0.34, card_h - 2.04),
-                     10 if card_w < 4.2 else 11, body_color, False, font_name=body_font,
+                     10 if card_w < 4.2 else fonts.get("caption_size", 11), body_color, False, font_name=body_font,
                      max_chars=58 if card_w < 4.2 else 86)
 
     insight = interpretation or content.get("conclusion") or content.get("summary") or ""
@@ -797,19 +926,22 @@ def _render_metric_cards(slide, slide_data: dict, theme: dict[str, str], header_
         metrics = [{"label": "指标", "value": "待补充", "description": ""}]
 
     fill, line, title_color, body_color = _surface_colors(theme)
+    style = _get_style(theme)
+    deco = style["decorators"]
     top_metrics = metrics[:3]
     card_w = 3.55
     for i, item in enumerate(top_metrics):
         x = 0.92 + i * (card_w + 0.34)
         y = 1.88
         _shape(slide, MSO_SHAPE.ROUNDED_RECTANGLE, x, y, card_w, 1.36, fill=fill, line=line)
-        _shape(slide, MSO_SHAPE.RECTANGLE, x, y, card_w, 0.09, fill=theme["primary"], line=theme["primary"])
+        if deco.get("show_top_bar", True):
+            _shape(slide, MSO_SHAPE.RECTANGLE, x, y, card_w, 0.09, fill=theme["primary"], line=theme["primary"])
         _textbox(slide, item.get("label") or f"指标{i + 1}", x + 0.28, y + 0.18, card_w - 0.56, 0.28,
                  12, title_color, True, font_name=header_font, max_chars=18)
         _textbox(slide, item.get("value") or "-", x + 0.28, y + 0.52, card_w - 0.56, 0.54,
                  26, theme["primary"], True, font_name=header_font, max_chars=16)
-        _progress_bar(slide, x + 0.30, y + 1.10, card_w - 0.60, 0.07, _metric_ratio(item.get("value")), theme)
-        _mini_trend(slide, x + card_w - 1.02, y + 0.46, 0.68, 0.35, i, theme)
+        if deco.get("show_progress_bar", True):
+            _progress_bar(slide, x + 0.30, y + 1.10, card_w - 0.60, 0.07, _metric_ratio(item.get("value")), theme)
 
     _shape(slide, MSO_SHAPE.ROUNDED_RECTANGLE, 0.92, 3.58, 5.20, 2.80, fill=fill, line=line)
     _shape(slide, MSO_SHAPE.RECTANGLE, 1.18, 4.20, 0.06, 1.72, fill=theme["primary"], line=theme["primary"])
@@ -854,7 +986,6 @@ def _render_process(slide, slide_data: dict, theme: dict[str, str], header_font:
             _shape(slide, MSO_SHAPE.OVAL, cx - 0.27, y_line - 0.27, 0.54, 0.54, fill=theme["primary"], line=theme["primary"])
             _textbox(slide, str(col.get("number") or i + 1).zfill(2), cx - 0.17, y_line - 0.10, 0.34, 0.18,
                      10, theme["white"], True, PP_ALIGN.CENTER, body_font)
-            _status_chip(slide, f"PHASE {i + 1}", cx - 0.43, y_line - 0.74, 0.86, theme, body_font)
             card_y = y_line + 0.58
             _shape(slide, MSO_SHAPE.ROUNDED_RECTANGLE, cx - step_w / 2 + 0.12, card_y, step_w - 0.24, 1.92,
                    fill=fill, line=line)
@@ -1094,6 +1225,7 @@ def should_auto_beautify(slide_data: dict, placeholders: list, template_config: 
 def render_auto_beautify(slide, slide_data: dict, template_config: Any = None) -> bool:
     """Render a polished fallback layout. Returns True when it handled the slide."""
     theme = _theme(template_config)
+    theme["_style"] = _style(template_config)
     header_font = _font(template_config, "header")
     body_font = _font(template_config, "body")
     _hide_layout_placeholders(slide)
@@ -1112,13 +1244,13 @@ def render_auto_beautify(slide, slide_data: dict, template_config: Any = None) -
         _render_metric_cards(slide, slide_data, theme, header_font, body_font)
     elif any(key in vt for key in ("kpi", "dashboard")):
         _render_kpi_dashboard(slide, slide_data, theme, header_font, body_font)
-    elif any(key in vt for key in ("process-",)) or ct in {"framework", "framework_2col", "framework_3col", "framework_4col", "framework_5col"}:
+    elif "process-" in vt or ct == "framework":
         _render_process(slide, slide_data, theme, header_font, body_font)
     elif ct == "timeline" or "timeline" in vt:
         _render_timeline(slide, slide_data, theme, header_font, body_font)
     elif _is_comparison_visual(slide_data):
         _render_comparison(slide, slide_data, theme, header_font, body_font)
-    elif any(key in vt for key in ("cards-",)) or ct == "framework_cards":
+    elif "cards-" in vt or ct in {"framework_cards", "framework_2col", "framework_3col", "framework_4col", "framework_5col"}:
         _render_cards(slide, slide_data, theme, header_font, body_font)
     elif ct in {"table", "comparison_tables", "table_with_image"}:
         _render_table(slide, slide_data, theme, header_font, body_font)

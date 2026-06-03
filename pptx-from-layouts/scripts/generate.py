@@ -6,7 +6,7 @@ Combines outline parsing, layout matching, and PPTX generation into a single com
 Optionally runs quality validation at the end.
 
 Usage:
-    # Basic generation (3042 technology business template)
+    # Basic generation (default template1.pptx)
     python generate.py outline.md -o output.pptx
 
     # With custom template config
@@ -46,9 +46,24 @@ INGEST_SCRIPT = _SCRIPT_DIR / "ingest.py"
 GENERATE_SCRIPT = _SCRIPT_DIR / "generate_pptx.py"
 VALIDATE_SCRIPT = _SCRIPT_DIR / "quality_check.py"
 
-# Default Hermes corporate template and config (within this skill)
-DEFAULT_TEMPLATE = _SKILL_DIR / "templates" / "enterprise-blue-20260530.pptx"
-DEFAULT_CONFIG = _SKILL_DIR / "templates" / "enterprise-blue-20260530-config.json"
+# Default Hermes corporate template (within this skill).  If template1 has been
+# profiled into a local asset pack, use its generated config automatically so
+# new decks can draw from extracted template imagery and theme metadata.
+DEFAULT_TEMPLATE = _SKILL_DIR / "templates" / "template1.pptx"
+DEFAULT_CONFIG = _SKILL_DIR / "assets" / "template1" / "template1.config.json"
+
+
+def default_config_path() -> Path | None:
+    return DEFAULT_CONFIG if DEFAULT_CONFIG.exists() else None
+
+
+def default_config_is_stale(config_path: Path | None) -> bool:
+    if config_path is None or not config_path.exists() or not DEFAULT_TEMPLATE.exists():
+        return False
+    try:
+        return DEFAULT_TEMPLATE.stat().st_mtime > config_path.stat().st_mtime
+    except OSError:
+        return False
 
 
 def run_command(cmd: list, description: str) -> tuple[bool, str]:
@@ -84,7 +99,7 @@ def main():
         epilog="""
 Examples:
   python generate.py outline.md -o presentation.pptx
-    Generate PPTX from outline using 3042 technology business template
+    Generate PPTX from outline using templates/template1.pptx
 
   python generate.py outline.md -o deck.pptx --config custom-config.json
     Generate using custom template config; matching <name>.pptx is auto-detected
@@ -106,7 +121,7 @@ Examples:
     parser.add_argument('--config', '-c',
                         help='Template config JSON for custom templates')
     parser.add_argument('--template', '-t',
-                        help='Template PPTX file (default: 3042 technology business)')
+                        help='Template PPTX file (default: templates/template1.pptx)')
     parser.add_argument('--layout-only', action='store_true',
                         help='Only parse to layout JSON, skip PPTX generation')
     parser.add_argument('--from-layout', action='store_true',
@@ -114,7 +129,8 @@ Examples:
     parser.add_argument('--validate', action='store_true',
                         help='Run quality validation after generation')
     parser.add_argument('--strict', action='store_true',
-                        help='Exit with error on any validation warning')
+                        help='Strict mode: abort on outline parse issues with precise line errors, '
+                             'and also fail validation on any warnings when --validate is used')
     parser.add_argument('--json', action='store_true',
                         help='Output results as JSON')
     parser.add_argument('--verbose', '-v', action='store_true',
@@ -131,9 +147,16 @@ Examples:
         sys.exit(1)
 
     # Resolve template and config
-    config_path = Path(args.config).expanduser() if args.config else DEFAULT_CONFIG
-    if not config_path.is_absolute():
+    using_default_config = not args.config
+    config_path = Path(args.config).expanduser() if args.config else default_config_path()
+    if config_path is not None and not config_path.is_absolute():
         config_path = (Path.cwd() / config_path).resolve()
+    if using_default_config and default_config_is_stale(config_path):
+        print(
+            "Warning: assets/template1/template1.config.json is older than templates/template1.pptx. "
+            "Run scripts/extract_template_assets.py to refresh the local template asset library.",
+            file=sys.stderr,
+        )
 
     if args.template:
         template_path = Path(args.template).expanduser()
@@ -145,7 +168,7 @@ Examples:
         # 2) If config is named <name>-config.json, try <name>.pptx in the same directory.
         # 3) Fall back to the default corporate template in this skill.
         template_path = DEFAULT_TEMPLATE
-        if config_path.exists():
+        if config_path is not None and config_path.exists():
             try:
                 cfg = json.loads(config_path.read_text(encoding="utf-8"))
                 cfg_template = cfg.get("template_path")
@@ -194,8 +217,10 @@ Examples:
             str(input_path.resolve()),
             "--output", str(layout_path)
         ]
-        if config_path.exists():
+        if config_path is not None and config_path.exists():
             ingest_cmd.extend(["--config", str(config_path.resolve())])
+        if args.strict:
+            ingest_cmd.append("--strict")
 
         success, output = run_command(ingest_cmd, "Parse outline")
 
@@ -237,7 +262,7 @@ Examples:
         "--template", str(template_path.resolve()),
         "--output", str(output_path.resolve())
     ]
-    if config_path.exists():
+    if config_path is not None and config_path.exists():
         generate_cmd.extend(["--config", str(config_path.resolve())])
     if not args.no_split_overflow:
         generate_cmd.append("--split-overflow")

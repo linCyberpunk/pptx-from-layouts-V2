@@ -1717,49 +1717,126 @@ class QualityChecker:
     # Layouts exempt from density checks (branding slides with decorative elements)
     DENSITY_EXEMPT_LAYOUTS = {'master-base'}
 
+    def _is_full_slide_background_picture(self, shape, slide_width_pt: float, slide_height_pt: float) -> bool:
+        """Return True for full-slide pictures used as visual backgrounds.
+
+        Generated decks may place a template-derived image at (0, 0) covering
+        the slide. Counting that as content makes every designed slide appear
+        overcrowded, so density checks ignore only near-full-slide pictures.
+        Regular illustrative pictures still count toward density.
+        """
+        if shape.shape_type != MSO_SHAPE_TYPE.PICTURE:
+            return False
+        try:
+            left_pt = shape.left / 914400 * 72
+            top_pt = shape.top / 914400 * 72
+            width_pt = shape.width / 914400 * 72
+            height_pt = shape.height / 914400 * 72
+        except Exception:
+            return False
+
+        edge_tolerance_pt = 8
+        width_ratio = width_pt / slide_width_pt if slide_width_pt else 0
+        height_ratio = height_pt / slide_height_pt if slide_height_pt else 0
+        return (
+            left_pt <= edge_tolerance_pt and
+            top_pt <= edge_tolerance_pt and
+            width_ratio >= 0.92 and
+            height_ratio >= 0.92
+        )
+
     def _check_slide_density(self):
         """Check for slides with excessive content density.
 
-        Calculates the percentage of slide area covered by content shapes
-        and flags slides that exceed the density threshold.
+        Calculates the percentage of slide area actually covered by content shapes
+        using a 1000x750 grid-sampling approach. Unlike naive area-summing,
+        overlapping shapes (background image + card + side strip + badge, etc.)
+        are counted once. This makes the density signal trustworthy for
+        auto-beautified slides that intentionally layer multiple shapes.
 
         Excludes:
         - master-base layouts (branding slides with decorative elements)
         - Slide number, footer, and date placeholders (metadata, not content)
-
-        This is an informational check (INFO severity) since high density
-        can be intentional for certain visual types (tables, processes, etc.)
-        but may indicate content that should be split across multiple slides.
+        - Full-slide pictures used as template-derived backgrounds
+        - Decorative container shapes with no text, table, chart, or image
         """
-        # Get slide dimensions in points
-        slide_width_pt = self.prs.slide_width / 914400 * 72 if self.prs.slide_width else 720
-        slide_height_pt = self.prs.slide_height / 914400 * 72 if self.prs.slide_height else 540
-        slide_area = slide_width_pt * slide_height_pt
+        GRID_W, GRID_H = 1000, 750
+
+        slide_width_emu = self.prs.slide_width or 9144000
+        slide_height_emu = self.prs.slide_height or 6858000
+
+        def _collect_relevant_shapes(shapes_iter):
+            """Recursively walk shapes, expanding group shapes, applying content filter."""
+            relevant = []
+            for shape in shapes_iter:
+                if shape.shape_type == MSO_SHAPE_TYPE.GROUP:
+                    relevant.extend(_collect_relevant_shapes(shape.shapes))
+                    continue
+
+                if self._is_full_slide_background_picture(
+                    shape,
+                    slide_width_emu / 914400 * 72,
+                    slide_height_emu / 914400 * 72,
+                ):
+                    continue
+
+                if shape.is_placeholder and hasattr(shape, 'placeholder_format'):
+                    ph_type = shape.placeholder_format.type
+                    if ph_type in (13, 14, 15):
+                        continue
+
+                has_text = bool(
+                    getattr(shape, 'has_text_frame', False) and
+                    shape.text_frame.text.strip()
+                )
+                has_table = bool(getattr(shape, 'has_table', False))
+                has_chart = bool(getattr(shape, 'has_chart', False))
+                is_picture = shape.shape_type == MSO_SHAPE_TYPE.PICTURE
+                if not (has_text or has_table or has_chart or is_picture):
+                    continue
+
+                if shape.left is None or shape.top is None:
+                    continue
+                relevant.append(shape)
+            return relevant
 
         for i, slide in enumerate(self.prs.slides, 1):
-            # Skip exempt layouts (branding slides)
             layout_name = slide.slide_layout.name if slide.slide_layout else ''
             if layout_name in self.DENSITY_EXEMPT_LAYOUTS:
                 continue
 
-            # Calculate content area
-            total_shape_area = 0.0
+            shapes = _collect_relevant_shapes(slide.shapes)
 
-            for shape in slide.shapes:
-                # Skip metadata placeholders (slide number, footer, date)
-                if shape.is_placeholder and hasattr(shape, 'placeholder_format'):
-                    ph_type = shape.placeholder_format.type
-                    if ph_type in (13, 14, 15):  # SLIDE_NUMBER, FOOTER, DATE
-                        continue
+            covered = bytearray(GRID_W * GRID_H)
+            for shape in shapes:
+                left = max(0, shape.left or 0)
+                top = max(0, shape.top or 0)
+                width = max(0, shape.width or 0)
+                height = max(0, shape.height or 0)
+                right = min(slide_width_emu, left + width)
+                bottom = min(slide_height_emu, top + height)
+                if right <= left or bottom <= top:
+                    continue
 
-                # Calculate shape area
-                if shape.left is not None and shape.top is not None:
-                    width_pt = shape.width / 914400 * 72 if shape.width else 0
-                    height_pt = shape.height / 914400 * 72 if shape.height else 0
-                    total_shape_area += width_pt * height_pt
+                gx0 = int(left / slide_width_emu * GRID_W)
+                gx1 = int(right / slide_width_emu * GRID_W)
+                gy0 = int(top / slide_height_emu * GRID_H)
+                gy1 = int(bottom / slide_height_emu * GRID_H)
+                gx0 = max(0, min(GRID_W, gx0))
+                gx1 = max(0, min(GRID_W, gx1))
+                gy0 = max(0, min(GRID_H, gy0))
+                gy1 = max(0, min(GRID_H, gy1))
+                if gx1 <= gx0 or gy1 <= gy0:
+                    continue
 
-            # Calculate density percentage
-            density_pct = (total_shape_area / slide_area) * 100 if slide_area > 0 else 0
+                row_width = gx1 - gx0
+                fill = b'\x01' * row_width
+                for gy in range(gy0, gy1):
+                    start = gy * GRID_W + gx0
+                    covered[start:start + row_width] = fill
+
+            covered_cells = sum(covered)
+            density_pct = covered_cells / (GRID_W * GRID_H) * 100
 
             if density_pct > self.MAX_CONTENT_DENSITY:
                 self.issues.append(Issue(

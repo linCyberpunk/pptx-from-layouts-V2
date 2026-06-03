@@ -81,14 +81,13 @@ Write-Host "Using Python: $(& $py -c 'import sys; print(sys.executable)')"
 
 & $py scripts\generate.py $outline `
     -o $output `
-    --template templates\enterprise-blue-20260530.pptx `
-    --config templates\enterprise-blue-20260530-config.json `
+    --template templates\template1.pptx `
     --validate
 
-& $py scripts\ingest.py $outline --output $layout --config templates\enterprise-blue-20260530-config.json | Out-Null
+& $py scripts\ingest.py $outline --output $layout | Out-Null
 & $py -c "import json, pathlib; p=pathlib.Path(r'$layout'); slides=json.loads(p.read_text(encoding='utf-8')).get('slides', []); assert len(slides) >= 4; assert any(s.get('visual_type') == 'kpi-dashboard' for s in slides)"
 
-& $py scripts\validate.py $output --template templates\enterprise-blue-20260530.pptx
+& $py scripts\validate.py $output --template templates\template1.pptx
 Get-Item $output
 Write-Host "OK: generated $output"
 

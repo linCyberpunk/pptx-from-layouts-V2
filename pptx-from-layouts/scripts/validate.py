@@ -41,7 +41,7 @@ VALIDATE_PPTX_SCRIPT = _SCRIPT_DIR / "validate_pptx.py"
 DIFF_PPTX_SCRIPT = _SCRIPT_DIR / "diff_pptx.py"
 
 # Default template
-DEFAULT_TEMPLATE = _PROJECT_ROOT / "templates" / "inner-chapter.pptx"
+DEFAULT_TEMPLATE = _PROJECT_ROOT / "templates" / "template1.pptx"
 
 
 def run_command(cmd: list, description: str) -> tuple[bool, str]:

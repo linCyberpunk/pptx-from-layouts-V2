@@ -1,0 +1,6 @@
+pytest>=7.0
+pytest-mock>=3.10
+pillow>=9.0
+python-pptx>=0.6.21
+pyyaml>=6.0
+pydantic>=2.0
