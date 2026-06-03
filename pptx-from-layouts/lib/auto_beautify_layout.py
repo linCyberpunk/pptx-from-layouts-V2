@@ -20,6 +20,19 @@ from pptx.enum.text import MSO_ANCHOR, PP_ALIGN
 from pptx.oxml.xmlchemy import OxmlElement
 from pptx.util import Inches, Pt
 
+try:
+    from asset_registry import default_registry
+    from asset_placement import Box, add_svg_asset, can_place, slot_inside_card, text_boxes
+    _HAS_LOCAL_ASSETS = True
+except Exception:
+    default_registry = None
+    Box = None
+    add_svg_asset = None
+    can_place = None
+    slot_inside_card = None
+    text_boxes = None
+    _HAS_LOCAL_ASSETS = False
+
 EMU_PER_INCH = 914400
 SLIDE_W = 13.333
 SLIDE_H = 7.5
@@ -298,9 +311,6 @@ def _resolve_bg_path(template_config: Any, kind: str) -> str | None:
     if isinstance(bg_map, dict):
         candidates.extend([bg_map.get(kind), bg_map.get("default")])
     # Hermes package default: backgrounds live next to template config.
-    candidates.append(f"3042-backgrounds/{kind}.jpg")
-    candidates.append("3042-backgrounds/content.jpg")
-
     roots: list[Path] = []
     try:
         # TemplateConfig from pydantic doesn't preserve config file path, so use
@@ -327,12 +337,10 @@ def _resolve_bg_path(template_config: Any, kind: str) -> str | None:
 
 
 def _background(slide, theme: dict[str, str], slide_data: dict | None = None, template_config: Any = None):
-    """Apply a real 3042-derived background image when available.
+    """Apply a configured background image when available.
 
-    The earlier fallback drew an opaque full-slide rectangle.  This version uses
-    cleaned backgrounds exported from the 3042 template itself, so the result is
-    genuinely "template background + smart layout engine".  If assets are not
-    present, it falls back to the deterministic vector background.
+    If configured background assets are not present, this falls back to the
+    deterministic vector background.
     """
     kind = _background_kind(slide_data or {})
     bg_path = _resolve_bg_path(template_config, kind)
@@ -368,11 +376,11 @@ def _section_label(slide, label: str, theme: dict[str, str], font_name: str):
 
 def _title_bar(slide, title: str, theme: dict[str, str], font_name: str, subtitle: str = ""):
     # Do not stamp internal engine names on business slides.  Use the real
-    # 3042-derived background plus a clean title treatment.
+    # Use the selected template background plus a clean title treatment.
     title_color = theme["white"] if _is_dark_mode(theme) else theme.get("dark_text", "0B1F35")
     subtitle_color = theme["muted"] if _is_dark_mode(theme) else "365C7D"
     if not _is_dark_mode(theme):
-        # Light 3042 pages need a subtle white strip for title readability.
+        # Light template pages need a subtle white strip for title readability.
         strip = _shape(slide, MSO_SHAPE.ROUNDED_RECTANGLE, 0.58, 0.38, 8.65, 1.05, fill="FFFFFF", line=None)
         try:
             strip.fill.transparency = 12
@@ -521,6 +529,21 @@ def _mini_trend(slide, x: float, y: float, w: float, h: float, index: int, theme
                fill=color, line=color)
 
 
+def _try_asset(slide, name: str, slot, occupied=None, padding: float = 0.04) -> bool:
+    if not _HAS_LOCAL_ASSETS:
+        return False
+    try:
+        ref = default_registry().get(name)
+        if not ref:
+            return False
+        if occupied is not None and not can_place(slot, occupied, padding):
+            return False
+        add_svg_asset(slide, ref.path, slot)
+        return True
+    except Exception:
+        return False
+
+
 def _is_comparison_visual(slide_data: dict) -> bool:
     vt = (slide_data.get("visual_type") or "").lower()
     ct = (slide_data.get("content_type") or "").lower()
@@ -629,6 +652,8 @@ def _render_comparison(slide, slide_data: dict, theme: dict[str, str], header_fo
     title = content.get("title") or slide_data.get("title") or "方案对比"
     subtitle = content.get("headline") or slide_data.get("leading_text") or ""
     _title_bar(slide, title, theme, header_font, subtitle)
+    if _HAS_LOCAL_ASSETS:
+        _try_asset(slide, "compare", Box(0.76, 0.72, 0.28, 0.28), occupied=None)
     columns = _columns_from_slide(slide_data)[:4]
     if not columns:
         columns = [{"number": 1, "header": "方案 A", "body": []}, {"number": 2, "header": "方案 B", "body": []}]
@@ -735,8 +760,13 @@ def _render_kpi_dashboard(slide, slide_data: dict, theme: dict[str, str], header
         _shape(slide, MSO_SHAPE.RECTANGLE, x + 0.24, y + 0.22, 0.08, card_h - 0.44, fill=theme["primary"], line=theme["primary"])
         _textbox(slide, item.get("label") or f"指标{i + 1}", x + 0.48, y + 0.25, card_w - 1.58, 0.35,
                  12 if card_w < 4.2 else 13, title_color, True, font_name=header_font, max_chars=18)
-        chip_text = "正常" if (_metric_ratio(item.get("value")) or 0) >= 0.85 else "关注"
-        _status_chip(slide, chip_text, x + card_w - 0.96, y + 0.22, 0.62, theme, body_font)
+        is_ok = (_metric_ratio(item.get("value")) or 0) >= 0.85
+        asset_name = "status-ok" if is_ok else "status-watch"
+        status_slot = slot_inside_card(x, y, card_w, card_h, "card.status_icon") if _HAS_LOCAL_ASSETS else None
+        placed_asset = bool(status_slot and _try_asset(slide, asset_name, status_slot, occupied=None))
+        if not placed_asset:
+            chip_text = "正常" if is_ok else "关注"
+            _status_chip(slide, chip_text, x + card_w - 0.96, y + 0.22, 0.62, theme, body_font)
         _textbox(slide, item.get("value") or "-", x + 0.48, y + 0.78, card_w - 0.72, 0.82,
                  25 if card_w < 4.2 else 31, theme["primary"], True, font_name=header_font, max_chars=18)
         _progress_bar(slide, x + 0.50, y + card_h - 0.58, card_w - 1.00, 0.07, _metric_ratio(item.get("value")), theme)
@@ -1039,7 +1069,7 @@ def should_auto_beautify(slide_data: dict, placeholders: list, template_config: 
         ab = getattr(template_config, "auto_beautify", None)
         if isinstance(ab, dict) and not ab.get("enabled", False):
             return False
-        if ab is None:
+        if template_config is not None and ab is None:
             return False
     except Exception:
         return False
