@@ -213,6 +213,9 @@ class PptxRenderer:
             "hero": ["section", "title_centered", "title_cover"],
             "cards": ["two_column", "column_2", "content_centered", "title_content"],
             "comparison": ["comparison", "two_column", "column_2"],
+            "process": ["two_column", "content_centered", "title_content"],
+            "timeline": ["content_centered", "title_content"],
+            "contrast": ["comparison", "two_column", "content_centered"],
             "chart": ["content_title", "content_with_image", "content_centered", "title_content"],
             "image": ["image_title", "content_with_image", "story_card"],
             "table": ["content_centered", "title_content"],
@@ -230,6 +233,12 @@ class PptxRenderer:
             self._metrics(slide, plan)
         elif kind in {"cards", "comparison"}:
             self._cards(slide, plan)
+        elif kind == "process":
+            self._process(slide, plan)
+        elif kind == "timeline":
+            self._timeline(slide, plan)
+        elif kind == "contrast":
+            self._contrast(slide, plan)
         elif kind == "chart":
             self._chart_slide(slide, plan)
         elif kind == "image":
@@ -333,7 +342,7 @@ class PptxRenderer:
         self._title(slide, s.title)
         chart = self._first_chart(s.blocks)
         if not chart:
-            self._text(slide, "Chart data missing", 1.0, 3.2, 11.0, 0.5, 20, align=PP_ALIGN.CENTER)
+            self._text(slide, "图表数据缺失", 1.0, 3.2, 11.0, 0.5, 20, align=PP_ALIGN.CENTER)
             return
         self._panel(slide, 0.72, 1.48, 11.96, 5.28, transparency=self._number("panel.chart_transparency", 8))
         self._chart_canvas(slide, 0.95, 1.72, 11.5, 4.68)
@@ -358,7 +367,7 @@ class PptxRenderer:
         self._title(slide, s.title)
         table = self._first_table(s.blocks)
         if not table:
-            self._text(slide, "Table data missing", 1.0, 3.2, 11.0, 0.5, 20, align=PP_ALIGN.CENTER)
+            self._text(slide, "表格数据缺失", 1.0, 3.2, 11.0, 0.5, 20, align=PP_ALIGN.CENTER)
             return
         table_h = self._table_height(table)
         panel_h = min(5.05, max(2.60, table_h + 0.84))
@@ -375,6 +384,112 @@ class PptxRenderer:
             self._panel(slide, 0.85, 1.72, 11.65, 4.85, transparency=self._number("panel.content_transparency", 16))
             self._text(slide, text, 1.05, 1.95, 10.9, 1.1, 18, color=self._color("title"), bold=True, max_chars=130)
         self._bullets(slide, bullets, 1.05, 3.15 if text else 1.9, 10.8, 3.4, font_size=15, color=self._color("body"))
+
+    def _process(self, slide, plan: SlidePlan) -> None:
+        """阶段流程渲染：横向排列的卡片 + 箭头连接器 + 阶段编号。"""
+        s = plan.slide
+        self._title(slide, s.title)
+        cards = self._cards_from_blocks(s.blocks)
+        if not cards:
+            cards = [Card(title=b, bullets=[]) for b in self._bullets_from_blocks(s.blocks)] or [Card("请补充阶段内容")]
+        n = min(5, len(cards))
+        arrow_w = 0.32
+        margin_x, margin_y = 0.85, 1.85
+        total_w = 11.65
+        card_h = 4.5
+        gap_total = arrow_w * (n - 1)
+        card_w = (total_w - gap_total) / n
+        for idx in range(n):
+            card = cards[idx]
+            x = margin_x + idx * (card_w + arrow_w)
+            y = margin_y
+            self._card_bg(slide, x, y, card_w, card_h)
+            # 顶部阶段编号条
+            self._shape(slide, MSO_SHAPE.RECTANGLE, x, y, card_w, 0.5, fill=self._color("accent"))
+            self._text(slide, f"阶段 {str(idx + 1).zfill(2)}", x + 0.1, y + 0.06, card_w - 0.2, 0.38, 13,
+                       color=self._color("title"), bold=True, align=PP_ALIGN.CENTER)
+            # 卡片标题
+            self._text(slide, card.title, x + 0.18, y + 0.66, card_w - 0.36, 0.5, 14,
+                       color=self._color("title"), bold=True, max_chars=24)
+            # 要点
+            self._bullets(slide, card.bullets[:4], x + 0.2, y + 1.25, card_w - 0.4, card_h - 1.45,
+                          font_size=10.5, color=self._color("body"))
+            # 箭头
+            if idx < n - 1:
+                ax = x + card_w
+                ay = y + card_h / 2 - 0.18
+                self._shape(slide, MSO_SHAPE.RIGHT_ARROW, ax, ay, arrow_w, 0.36, fill=self._color("primary"))
+
+    def _timeline(self, slide, plan: SlidePlan) -> None:
+        """时间线渲染：横轴 + 节点圆 + 节点标题/描述。"""
+        s = plan.slide
+        self._title(slide, s.title)
+        cards = self._cards_from_blocks(s.blocks)
+        if not cards:
+            cards = [Card(title=b, bullets=[]) for b in self._bullets_from_blocks(s.blocks)] or [Card("请补充节点内容")]
+        n = min(6, len(cards))
+        margin_x = 0.95
+        total_w = 11.45
+        axis_y = 4.05
+        # 横向时间轴
+        self._shape(slide, MSO_SHAPE.RECTANGLE, margin_x, axis_y, total_w, 0.045, fill=self._color("primary"))
+        step = total_w / max(1, n - 1) if n > 1 else 0
+        node_d = 0.42
+        for idx in range(n):
+            cx = margin_x + (idx * step if n > 1 else total_w / 2) - node_d / 2
+            cy = axis_y - node_d / 2 + 0.022
+            # 节点圆
+            self._shape(slide, MSO_SHAPE.OVAL, cx, cy, node_d, node_d, fill=self._color("accent"))
+            self._text(slide, str(idx + 1), cx, cy + 0.04, node_d, node_d - 0.08, 12,
+                       color=self._color("title"), bold=True, align=PP_ALIGN.CENTER)
+            # 标题：奇数在上、偶数在下
+            tx = margin_x + (idx * step if n > 1 else total_w / 2) - 1.1
+            if idx % 2 == 0:
+                ty = axis_y - 1.8
+            else:
+                ty = axis_y + 0.5
+            card = cards[idx]
+            self._text(slide, card.title, tx, ty, 2.2, 0.42, 13,
+                       color=self._color("title"), bold=True, align=PP_ALIGN.CENTER, max_chars=18)
+            if card.bullets:
+                self._text(slide, "；".join(card.bullets[:2]), tx, ty + 0.5, 2.2, 1.1, 10,
+                           color=self._color("body"), align=PP_ALIGN.CENTER, max_chars=44)
+
+    def _contrast(self, slide, plan: SlidePlan) -> None:
+        """数据对比渲染：左右两块大字号对比 + 中间分隔。"""
+        s = plan.slide
+        self._title(slide, s.title)
+        metrics = self._metrics_from_blocks(s.blocks)
+        cards = self._cards_from_blocks(s.blocks)
+        # 若有两个 metric 优先用；否则用前两个 card
+        if len(metrics) >= 2:
+            left_label, left_value, left_note = metrics[0].label, metrics[0].value, metrics[0].note or ""
+            right_label, right_value, right_note = metrics[1].label, metrics[1].value, metrics[1].note or ""
+        elif len(cards) >= 2:
+            left_label = cards[0].title
+            left_value = cards[0].bullets[0] if cards[0].bullets else "—"
+            left_note = "；".join(cards[0].bullets[1:3])
+            right_label = cards[1].title
+            right_value = cards[1].bullets[0] if cards[1].bullets else "—"
+            right_note = "；".join(cards[1].bullets[1:3])
+        else:
+            left_label, left_value, left_note = "左侧", "—", ""
+            right_label, right_value, right_note = "右侧", "—", ""
+        # 左侧
+        self._card_bg(slide, 0.85, 1.78, 5.5, 4.8)
+        self._text(slide, left_label, 1.05, 2.05, 5.1, 0.4, 14, color=self._color("muted"), bold=True)
+        self._text(slide, str(left_value), 1.05, 2.65, 5.1, 1.55, 54, color=self._color("accent"), bold=True)
+        if left_note:
+            self._text(slide, left_note, 1.05, 4.45, 5.1, 1.9, 12, color=self._color("body"), max_chars=110)
+        # 中间分隔 VS
+        self._shape(slide, MSO_SHAPE.OVAL, 6.45, 3.85, 0.6, 0.6, fill=self._color("primary"))
+        self._text(slide, "VS", 6.45, 3.92, 0.6, 0.46, 16, color=self._color("title"), bold=True, align=PP_ALIGN.CENTER)
+        # 右侧
+        self._card_bg(slide, 7.15, 1.78, 5.5, 4.8)
+        self._text(slide, right_label, 7.35, 2.05, 5.1, 0.4, 14, color=self._color("muted"), bold=True)
+        self._text(slide, str(right_value), 7.35, 2.65, 5.1, 1.55, 54, color=self._color("accent"), bold=True)
+        if right_note:
+            self._text(slide, right_note, 7.35, 4.45, 5.1, 1.9, 12, color=self._color("body"), max_chars=110)
 
     def _add_chart(self, slide, spec: ChartSpec, x: float, y: float, w: float, h: float) -> None:
         data = CategoryChartData()
@@ -408,7 +523,7 @@ class PptxRenderer:
     def _insert_image(self, slide, image: ImageSpec, x: float, y: float, w: float, h: float) -> None:
         path = self._resolve_user_path(image.path)
         if not path or not path.exists():
-            self._text(slide, f"Missing image: {image.path}", x, y + h / 2 - 0.25, w, 0.5, 14, color=self._color("danger"), align=PP_ALIGN.CENTER)
+            self._text(slide, f"图片缺失：{image.path}", x, y + h / 2 - 0.25, w, 0.5, 14, color=self._color("danger"), align=PP_ALIGN.CENTER)
             return
         slide.shapes.add_picture(str(path), Inches(x), Inches(y), width=Inches(w), height=Inches(h))
         if image.caption:

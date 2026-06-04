@@ -6,7 +6,7 @@ Combines outline parsing, layout matching, and PPTX generation into a single com
 Optionally runs quality validation at the end.
 
 Usage:
-    # Basic generation (default template1.pptx)
+    # Basic generation (default enterprise-blue template)
     python generate.py outline.md -o output.pptx
 
     # With custom template config
@@ -45,12 +45,11 @@ _PROJECT_ROOT = _SKILL_DIR
 INGEST_SCRIPT = _SCRIPT_DIR / "ingest.py"
 GENERATE_SCRIPT = _SCRIPT_DIR / "generate_pptx.py"
 VALIDATE_SCRIPT = _SCRIPT_DIR / "quality_check.py"
+GAMMA_GENERATE_SCRIPT = _SCRIPT_DIR / "gamma_generate.py"
 
-# Default Hermes corporate template (within this skill).  If template1 has been
-# profiled into a local asset pack, use its generated config automatically so
-# new decks can draw from extracted template imagery and theme metadata.
-DEFAULT_TEMPLATE = _SKILL_DIR / "templates" / "template1.pptx"
-DEFAULT_CONFIG = _SKILL_DIR / "assets" / "template1" / "template1.config.json"
+# Default Hermes corporate template pack.
+DEFAULT_TEMPLATE = _SKILL_DIR / "templates" / "enterprise-blue-20260530.pptx"
+DEFAULT_CONFIG = _SKILL_DIR / "templates" / "enterprise-blue-20260530-config.json"
 
 
 def default_config_path() -> Path | None:
@@ -59,6 +58,8 @@ def default_config_path() -> Path | None:
 
 def default_config_is_stale(config_path: Path | None) -> bool:
     if config_path is None or not config_path.exists() or not DEFAULT_TEMPLATE.exists():
+        return False
+    if config_path.parent == (_SKILL_DIR / "templates"):
         return False
     try:
         return DEFAULT_TEMPLATE.stat().st_mtime > config_path.stat().st_mtime
@@ -99,7 +100,7 @@ def main():
         epilog="""
 Examples:
   python generate.py outline.md -o presentation.pptx
-    Generate PPTX from outline using templates/template1.pptx
+    Generate PPTX from outline using templates/enterprise-blue-20260530.pptx
 
   python generate.py outline.md -o deck.pptx --config custom-config.json
     Generate using custom template config; matching <name>.pptx is auto-detected
@@ -121,7 +122,7 @@ Examples:
     parser.add_argument('--config', '-c',
                         help='Template config JSON for custom templates')
     parser.add_argument('--template', '-t',
-                        help='Template PPTX file (default: templates/template1.pptx)')
+                        help='Template PPTX file (default: templates/enterprise-blue-20260530.pptx)')
     parser.add_argument('--layout-only', action='store_true',
                         help='Only parse to layout JSON, skip PPTX generation')
     parser.add_argument('--from-layout', action='store_true',
@@ -137,8 +138,15 @@ Examples:
                         help='Show detailed progress')
     parser.add_argument('--no-split-overflow', action='store_true',
                         help='Disable default continuation-slide splitting for overflowing content')
+    parser.add_argument('--engine', choices=['gamma', 'legacy'], default='gamma',
+                        help='Rendering engine. "gamma" (default) uses gamma_pptx 4-stage pipeline; '
+                             '"legacy" uses ingest.py + generate_pptx.py + auto_beautify_layout.py fallback.')
+    parser.add_argument('--legacy', action='store_true',
+                        help='Deprecated alias for --engine=legacy. Kept for backward compatibility.')
 
     args = parser.parse_args()
+    if args.legacy:
+        args.engine = 'legacy'
 
     # Validate input file exists
     input_path = Path(args.input)
@@ -153,8 +161,8 @@ Examples:
         config_path = (Path.cwd() / config_path).resolve()
     if using_default_config and default_config_is_stale(config_path):
         print(
-            "Warning: assets/template1/template1.config.json is older than templates/template1.pptx. "
-            "Run scripts/extract_template_assets.py to refresh the local template asset library.",
+            "Warning: templates/enterprise-blue-20260530-config.json is older than "
+            "templates/enterprise-blue-20260530.pptx. Refresh the template config if needed.",
             file=sys.stderr,
         )
 
@@ -191,6 +199,41 @@ Examples:
         print(f"Error: Template not found: {template_path}")
         print("Hint: pass --template <template.pptx>, or place a matching <name>.pptx next to <name>-config.json")
         sys.exit(1)
+
+    if args.engine == 'gamma' and not args.from_layout and not args.layout_only:
+        gamma_cmd = [
+            sys.executable, str(GAMMA_GENERATE_SCRIPT),
+            str(input_path.resolve()),
+            "--output", str(Path(args.output).resolve()),
+            "--template", str(template_path.resolve()),
+        ]
+        if config_path is not None and config_path.exists():
+            gamma_cmd.extend(["--config", str(config_path.resolve())])
+        if args.strict:
+            gamma_cmd.append("--strict")
+        if args.json:
+            gamma_cmd.append("--json")
+        if args.verbose:
+            gamma_cmd.append("--verbose")
+        success, output = run_command(gamma_cmd, "Generate PPTX")
+        if output:
+            print(output, end="" if output.endswith("\n") else "\n")
+        if not success:
+            sys.exit(1)
+        if args.validate:
+            validate_cmd = [
+                sys.executable, str(VALIDATE_SCRIPT),
+                str(Path(args.output).resolve()),
+                "--template", str(template_path.resolve()),
+            ]
+            success, output = run_command(validate_cmd, "Validate PPTX")
+            if output:
+                print("\nValidation results:")
+                print(output)
+            validation_passed = "PASS" in output and "Errors:     0" in output
+            if (not success and not validation_passed) or (args.strict and ("Warnings:" in output and "Warnings:   0" not in output)):
+                sys.exit(1)
+        sys.exit(0)
 
     results = {
         "success": True,

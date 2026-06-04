@@ -18,7 +18,13 @@ def plan_slide(slide) -> SlidePlan:
         return SlidePlan(slide=slide, layout_kind="table", background_kind=_semantic_background(slide, "table"))
     if "kpi" in visual or "metric" in visual or "metric" in block_types:
         return SlidePlan(slide=slide, layout_kind="metrics", background_kind="kpi")
-    if "process" in visual or "cards" in visual or "cards" in block_types:
+    if "timeline" in visual:
+        return SlidePlan(slide=slide, layout_kind="timeline", background_kind=_semantic_background(slide, "project"))
+    if "process" in visual:
+        return SlidePlan(slide=slide, layout_kind="process", background_kind=_semantic_background(slide, "project"))
+    if "data-contrast" in visual or "contrast" in visual:
+        return SlidePlan(slide=slide, layout_kind="contrast", background_kind=_semantic_background(slide, "summary"))
+    if "cards" in visual or "cards" in block_types:
         return SlidePlan(slide=slide, layout_kind="cards", background_kind=_semantic_background(slide, "cards"))
     if "comparison" in visual:
         return SlidePlan(slide=slide, layout_kind="comparison", background_kind="summary")
