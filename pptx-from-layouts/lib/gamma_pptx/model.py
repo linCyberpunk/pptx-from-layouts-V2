@@ -59,7 +59,7 @@ class ContentBlock:
 @dataclass
 class SlideModel:
     title: str
-    visual: str = "content"
+    visual: str = "auto"
     subtitle: str = ""
     blocks: list[ContentBlock] = field(default_factory=list)
     notes: list[str] = field(default_factory=list)

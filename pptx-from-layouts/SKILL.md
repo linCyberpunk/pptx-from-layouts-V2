@@ -98,7 +98,23 @@ py scripts\generate.py .\outline.md `
 
 ## 视觉类型
 
-在 Markdown 大纲中使用 `**Visual: type-name**` 声明视觉类型。
+### 自动推断（推荐）
+
+从 P1a 起，`**Visual:**` 标记已变为**可选**。planner 会根据 slide 内容自动推断最合适的版式：
+
+- 含 `[Chart]` → `chart-bar`
+- 含 `| 表格` → `table`
+- 含 `[Column N: …]`（2-6 个）→ `cards-N`
+- 含 ≥3 个 `指标名：数值` 格式 → `kpi-dashboard`
+- 首页 → `hero-statement`
+- 含要点列表 → `bullets`
+- 含段落文本 → `hero-statement`
+
+仍可手动指定 `**Visual:**` 覆盖推断结果。
+
+### 手动指定
+
+在 Markdown 大纲中使用 `**Visual: type-name**` 声明视觉类型，优先级高于自动推断。
 
 | 类型 | 场景 |
 |---|---|
