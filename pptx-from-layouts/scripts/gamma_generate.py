@@ -29,6 +29,7 @@ from gamma_pptx.quality import validate_content_model, validate_pptx
 from gamma_pptx.renderer import PptxRenderer
 from gamma_pptx.cache import SlideCache, default_cache_root
 from gamma_pptx.thumbnail import generate_thumbnails
+from gamma_pptx.html_export import export_html
 
 
 DEFAULT_TEMPLATE = SKILL_DIR / "templates" / "enterprise-blue-20260530.pptx"
@@ -101,6 +102,11 @@ def main() -> int:
         "--cache-dir",
         help="Override cache root (default: $GAMMA_CACHE_DIR or <skill>/.cache/gamma)",
     )
+    parser.add_argument(
+        "--export-html",
+        metavar="PATH",
+        help="Export a self-contained HTML viewer (thumbnails embedded as base64). Implies --thumbnails.",
+    )
     args = parser.parse_args()
 
     input_path = resolve(args.input)
@@ -169,7 +175,7 @@ def main() -> int:
 
     thumb_paths: list[Path] = []
     thumb_error: str | None = None
-    if args.thumbnails:
+    if args.thumbnails or args.export_html:
         if args.verbose:
             print("Stage 3b: Thumbnails")
         thumb_dir = output_path.with_suffix("") / "thumbnails"
@@ -179,6 +185,15 @@ def main() -> int:
                 print(f"  thumbnails skipped: {thumb_error}")
             else:
                 print(f"  wrote {len(thumb_paths)} thumbnails to {thumb_dir}")
+
+    html_path: Path | None = None
+    if args.export_html:
+        if args.verbose:
+            print("Stage 3c: HTML Export")
+        html_path = resolve(args.export_html)
+        export_html(doc, thumb_paths, html_path, title=doc.title or doc.slides[0].title if doc.slides else None)
+        if args.verbose:
+            print(f"  wrote HTML viewer: {html_path}")
 
     if args.verbose:
         print("Stage 4: Quality Gate")
@@ -191,6 +206,8 @@ def main() -> int:
         extra_info.append(f"thumbnails={len(thumb_paths)}")
         if thumb_error:
             extra_info.append(f"thumbnail_error={thumb_error}")
+    if html_path:
+        extra_info.append(f"html_export={html_path}")
     return _finish(ok, output_path, content_report, pptx_report, args.json, extra_info)
 
 
