@@ -1,6 +1,6 @@
 ---
 name: pptx-from-layouts
-description: 根据 Markdown 大纲，围绕本地 PowerPoint 模板 template1.pptx 抽取母版/示例页素材，并生成、编辑、校验企业 PPT/PPTX。
+description: 根据 Markdown 大纲，基于本地企业 PPT 模板包生成、编辑、校验企业 PPT/PPTX。
 version: 1.4.0
 platforms: [linux, windows]
 metadata:
@@ -12,43 +12,79 @@ metadata:
 
 # PPTX From Layouts
 
-当前 skill 只使用一个中心模板：
+当前 skill 保留三套完整模板包，按风格分类：
+
+- `enterprise-blue-20260530`: 企业汇报、运营周报、KPI 看板、风险治理。默认模板。
+- `tech-blue-3042`: 技术方案、平台建设、AI、云与监控架构。
+- `chuxin-zhiqixinpian-v1`: 品牌叙事、战略规划、年度总结、成果展示。
+
+每套模板都保留 PPTX、config、profile、digest、backgrounds，不再使用 `template1`。
+
+核心策略是 Gamma-like + PowerPoint-native：
 
 ```text
-templates/template1.pptx
+Input Markdown/JSON/images
+  -> Content Planner
+  -> Content Model
+  -> Layout Planner
+  -> PPTX Renderer
+  -> Quality Gate
 ```
 
-核心策略是先从 `template1.pptx` 抽取母版、示例页和媒体素材，生成本地模板素材库，再用这些素材生成更丰富的企业汇报页。不要再引用旧模板、旧 profile/digest 或旧背景目录。
+内容先被拆成 cards、metrics、charts、tables、images，再渲染成可编辑 PowerPoint 原生对象。旧 `ingest.py + generate_pptx.py` 链路保留为 `--engine legacy` fallback（旧 `--legacy` 仍兼容）。
 
-## 模板素材抽取
+## AI 驱动的 outline 生成（推荐流程）
 
-首次安装或替换 `template1.pptx` 后运行：
+当用户给出"主题/需求/原始数据"而非现成 outline 时，主 agent 应：
 
-```bash
-python3 scripts/extract_template_assets.py \
-  --template templates/template1.pptx \
-  --output assets/template1 \
-  --force
+1. 加载 prompt 模板：
+   - `prompts/outline-generation.md`（system prompt）
+   - `prompts/visual-type-decision.md`（visual_type 决策表）
+2. 调用内置 LLM 生成符合 outline 格式的 Markdown
+3. 写入临时文件并调用本 skill 渲染
+
+伪代码：
+
+```python
+system_prompt = open("prompts/outline-generation.md").read()
+visual_decision = open("prompts/visual-type-decision.md").read()
+outline_md = llm.invoke(
+    system=f"{system_prompt}\n\n# 视觉类型决策详表\n\n{visual_decision}",
+    user=user_topic,
+)
+Path("/tmp/outline.md").write_text(outline_md, encoding="utf-8")
+subprocess.run(["py", "scripts/generate.py", "/tmp/outline.md", "-o", "out.pptx", "--validate"])
 ```
 
-输出内容：
-
-```text
-assets/template1/
-  media/                 # 从 template1.pptx 解包出的图片、SVG、WMF/WDP 等媒体
-  motifs/                # 从示例页非文本矢量形状生成的 SVG motif
-  manifest.json          # 素材、示例页、形状、尺寸、分类清单
-  media_contact_sheet.jpg
-  template1.config.json  # 默认生成配置，指向抽取出的模板背景和主题
-```
-
-`scripts/generate.py` 在未显式传入 `--config` 时，会自动使用 `assets/template1/template1.config.json`。如果该文件不存在，则退回只使用 `templates/template1.pptx`。
+如 LLM 输出含 ``` 代码围栏，应先剥离再写入；如 generate.py 报错，把 stderr 中的 ParseIssue 行号反馈给 LLM 修复。
 
 ## 生成 PPTX
+
+默认使用 `enterprise-blue-20260530`：
 
 ```bash
 python3 scripts/generate.py outline.md \
   -o output.pptx \
+  --validate
+```
+
+显式选择技术蓝模板：
+
+```bash
+python3 scripts/generate.py outline.md \
+  -o output.pptx \
+  --template templates/tech-blue-3042.pptx \
+  --config templates/tech-blue-3042-config.json \
+  --validate
+```
+
+显式选择品牌叙事模板：
+
+```bash
+python3 scripts/generate.py outline.md \
+  -o output.pptx \
+  --template templates/chuxin-zhiqixinpian-v1.pptx \
+  --config templates/chuxin-zhiqixinpian-v1-config.json \
   --validate
 ```
 
@@ -57,16 +93,6 @@ Windows PowerShell：
 ```powershell
 py scripts\generate.py .\outline.md `
   -o .\output.pptx `
-  --validate
-```
-
-也可以显式指定：
-
-```bash
-python3 scripts/generate.py outline.md \
-  -o output.pptx \
-  --template templates/template1.pptx \
-  --config assets/template1/template1.config.json \
   --validate
 ```
 
@@ -86,27 +112,49 @@ python3 scripts/generate.py outline.md \
 | `table` | 明细数据表 |
 | `bullets` | 普通要点页 |
 
-## 素材约束
+## 原生图表和图片
 
-素材接入必须遵守固定槽位、固定尺寸和碰撞检测策略：
+图表使用 PowerPoint 原生 chart，可编辑：
 
-- 背景类素材只作为全页底图，内容层统一放在安全区内。
+```md
+**Visual: chart-bar**
+
+[Chart]
+type: bar
+title: 最近两周事件数量
+categories: [P1, P2, P3]
+- 上周: [1, 3, 8]
+- 本周: [0, 1, 6]
+```
+
+外部图片使用 `[Image: path]`，路径会被质量门禁校验：
+
+```md
+[Image: ./images/architecture.png]
+role: right
+caption: 核心系统架构
+```
+
+## 模板包约束
+
+- 模板包必须成组保留：PPTX、config、profile、digest、backgrounds。
+- 默认模板是 `enterprise-blue-20260530`。
+- 新模板应按风格命名并放在 `templates/` 下，不要新增 `template1`。
+- 背景素材只作为全页底图，内容层统一放在安全区内。
 - motif 和图标只放入预设角标、卡片图标、页脚装饰等槽位。
-- 如果素材会与文本、图表或关键标题冲突，应跳过素材或改用模板原生形状。
-- 不允许在同一页随意堆叠多个大素材。
 
 ## 校验
 
 ```bash
 python3 scripts/validate.py output.pptx \
-  --template templates/template1.pptx
+  --template templates/enterprise-blue-20260530.pptx
 ```
 
 生成后至少检查：
 
 - validation 是否为 0 errors、0 warnings。
 - 文本框是否重叠。
-- 页面是否确实引用 `assets/template1/media` 中的模板抽取素材。
+- 页面是否引用对应模板包的 backgrounds 或 PPTX 内置素材。
 
 ## 自测
 
