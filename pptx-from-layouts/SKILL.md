@@ -185,3 +185,41 @@ Windows PowerShell：
 ```powershell
 .\scripts\hermes_self_test.ps1
 ```
+
+## 高级用法（gamma 引擎专有）
+
+### 单页重生成
+
+只重画第 N 页，其它页从上次产物保留原状：
+
+```bash
+py scripts/gamma_generate.py outline.md -o out.pptx --regenerate-slide 3
+py scripts/gamma_generate.py outline.md -o out.pptx --regenerate-slide 1,3,5-7
+```
+
+或让 cache 自动检测内容变化：
+
+```bash
+py scripts/gamma_generate.py outline.md -o out.pptx --auto-cache
+```
+
+### HTML 分享链接
+
+生成 self-contained HTML 浏览器（缩略图 base64 内嵌，需 LibreOffice）：
+
+```bash
+py scripts/gamma_generate.py outline.md -o out.pptx --export-html out.html
+```
+
+### 视觉风格切换
+
+```bash
+py scripts/gamma_generate.py outline.md -o default.pptx --variant default
+py scripts/gamma_generate.py outline.md -o minimal.pptx --variant minimal
+py scripts/gamma_generate.py outline.md -o bold.pptx --variant bold
+```
+
+- `default` — 沿用模板既有调色板
+- `minimal` — 纯白背景，细线条
+- `bold` — 高饱和度橙色重点，强对比
+

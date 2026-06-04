@@ -30,6 +30,7 @@ from gamma_pptx.renderer import PptxRenderer
 from gamma_pptx.cache import SlideCache, default_cache_root
 from gamma_pptx.thumbnail import generate_thumbnails
 from gamma_pptx.html_export import export_html
+from gamma_pptx import variants as gamma_variants
 
 
 DEFAULT_TEMPLATE = SKILL_DIR / "templates" / "enterprise-blue-20260530.pptx"
@@ -107,6 +108,12 @@ def main() -> int:
         metavar="PATH",
         help="Export a self-contained HTML viewer (thumbnails embedded as base64). Implies --thumbnails.",
     )
+    parser.add_argument(
+        "--variant",
+        choices=gamma_variants.available(),
+        default="default",
+        help="Visual style variant. default=template-native, minimal=white+thin, bold=high-contrast.",
+    )
     args = parser.parse_args()
 
     input_path = resolve(args.input)
@@ -145,7 +152,7 @@ def main() -> int:
 
     if args.verbose:
         print("Stage 3: PPTX Renderer")
-    renderer = PptxRenderer(template_path=template_path, config_path=config_path)
+    renderer = PptxRenderer(template_path=template_path, config_path=config_path, variant=args.variant)
 
     cache_root = resolve(args.cache_dir) if args.cache_dir else default_cache_root(SKILL_DIR)
     cache = SlideCache(root=cache_root, template_path=template_path, config_path=config_path)

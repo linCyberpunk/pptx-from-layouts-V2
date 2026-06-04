@@ -15,6 +15,7 @@ from pptx.enum.text import MSO_ANCHOR, PP_ALIGN
 from pptx.util import Inches, Pt
 
 from .model import Card, ChartSpec, ContentBlock, DocumentModel, ImageSpec, Metric, SlidePlan, TableSpec
+from . import variants as _variants
 
 
 SLIDE_W = 13.333
@@ -95,16 +96,23 @@ DEFAULT_THEME_PARAMS = {
 
 
 class PptxRenderer:
-    def __init__(self, template_path: Path, config_path: Path | None = None):
+    def __init__(self, template_path: Path, config_path: Path | None = None, variant: str | None = None):
         self.template_path = template_path
         self.config_path = config_path
+        self.variant_name = variant or "default"
         self.config = self._load_config(config_path)
         self.theme_params = self._load_theme_params(config_path)
+        if self.variant_name and self.variant_name != "default":
+            override = _variants.get(self.variant_name)
+            self.theme_params = self._deep_merge(self.theme_params, override)
         self.theme = {
             **DEFAULT_THEME,
             **self.theme_params.get("colors", {}),
             **self.config.get("auto_beautify", {}).get("theme", {}),
         }
+        if self.variant_name and self.variant_name != "default":
+            override_colors = _variants.get(self.variant_name).get("colors", {})
+            self.theme.update(override_colors)
         brand = self.config.get("brand", {})
         self.header_font = brand.get("header_font", "Microsoft YaHei")
         self.body_font = brand.get("body_font", "Microsoft YaHei")
