@@ -27,6 +27,8 @@ from gamma_pptx.markdown import load_document
 from gamma_pptx.planner import plan_document
 from gamma_pptx.quality import validate_content_model, validate_pptx
 from gamma_pptx.renderer import PptxRenderer
+from gamma_pptx.cache import SlideCache, default_cache_root
+from gamma_pptx.thumbnail import generate_thumbnails
 
 
 DEFAULT_TEMPLATE = SKILL_DIR / "templates" / "enterprise-blue-20260530.pptx"
@@ -40,6 +42,34 @@ def resolve(path: str | None, default: Path | None = None) -> Path | None:
     return p if p.is_absolute() else (Path.cwd() / p).resolve()
 
 
+def _parse_indices(raw: str | None, total: int) -> list[int]:
+    """Parse '1,3,5-7' into 0-based indices, clamped to [0, total)."""
+    if not raw:
+        return []
+    out: set[int] = set()
+    for chunk in raw.split(","):
+        chunk = chunk.strip()
+        if not chunk:
+            continue
+        if "-" in chunk:
+            a, b = chunk.split("-", 1)
+            try:
+                lo, hi = int(a), int(b)
+            except ValueError:
+                continue
+            for n in range(lo, hi + 1):
+                if 1 <= n <= total:
+                    out.add(n - 1)
+        else:
+            try:
+                n = int(chunk)
+            except ValueError:
+                continue
+            if 1 <= n <= total:
+                out.add(n - 1)
+    return sorted(out)
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="Generate PPTX using the Gamma-like enterprise pipeline.")
     parser.add_argument("input", help="Markdown or JSON content input")
@@ -51,6 +81,26 @@ def main() -> int:
     parser.add_argument("--strict", action="store_true", help="Fail on content diagnostics and quality warnings")
     parser.add_argument("--json", action="store_true", help="Print machine-readable result")
     parser.add_argument("--verbose", "-v", action="store_true", help="Print pipeline progress")
+    parser.add_argument(
+        "--regenerate-slide",
+        metavar="SPEC",
+        help="Regenerate only listed slides (1-based, comma+range, e.g. '3' or '1,3,5-7'). "
+             "Other slides are kept from the existing --output pptx. If output doesn't exist, full render runs.",
+    )
+    parser.add_argument(
+        "--auto-cache",
+        action="store_true",
+        help="Auto-detect changed slides via content-hash cache and regenerate only those.",
+    )
+    parser.add_argument(
+        "--thumbnails",
+        action="store_true",
+        help="Generate per-slide PNG thumbnails next to the output (requires soffice/libreoffice).",
+    )
+    parser.add_argument(
+        "--cache-dir",
+        help="Override cache root (default: $GAMMA_CACHE_DIR or <skill>/.cache/gamma)",
+    )
     args = parser.parse_args()
 
     input_path = resolve(args.input)
@@ -90,16 +140,61 @@ def main() -> int:
     if args.verbose:
         print("Stage 3: PPTX Renderer")
     renderer = PptxRenderer(template_path=template_path, config_path=config_path)
-    renderer.render(doc, plans, output_path)
+
+    cache_root = resolve(args.cache_dir) if args.cache_dir else default_cache_root(SKILL_DIR)
+    cache = SlideCache(root=cache_root, template_path=template_path, config_path=config_path)
+
+    regen_indices: list[int] = []
+    if args.regenerate_slide:
+        regen_indices = _parse_indices(args.regenerate_slide, len(plans))
+        if not regen_indices:
+            print(f"Warning: --regenerate-slide '{args.regenerate_slide}' did not match any slide (total={len(plans)})", file=sys.stderr)
+    elif args.auto_cache and output_path.exists():
+        regen_indices = cache.changed_slides(doc.slides)
+        if args.verbose:
+            print(f"  auto-cache: {len(regen_indices)}/{len(plans)} slides need regeneration")
+
+    if regen_indices and output_path.exists():
+        replaced = renderer.regenerate_slides(doc, plans, output_path, output_path, regen_indices)
+        if args.verbose:
+            human = ", ".join(str(i + 1) for i in replaced) or "(none)"
+            print(f"  regenerated slides: {human}")
+    else:
+        renderer.render(doc, plans, output_path)
+        if args.verbose and (args.regenerate_slide or args.auto_cache):
+            print("  full render (no prior output to patch)")
+
+    for i, s in enumerate(doc.slides):
+        cache.write_meta(i, s)
+
+    thumb_paths: list[Path] = []
+    thumb_error: str | None = None
+    if args.thumbnails:
+        if args.verbose:
+            print("Stage 3b: Thumbnails")
+        thumb_dir = output_path.with_suffix("") / "thumbnails"
+        thumb_paths, thumb_error = generate_thumbnails(output_path, thumb_dir)
+        if args.verbose:
+            if thumb_error:
+                print(f"  thumbnails skipped: {thumb_error}")
+            else:
+                print(f"  wrote {len(thumb_paths)} thumbnails to {thumb_dir}")
 
     if args.verbose:
         print("Stage 4: Quality Gate")
     pptx_report = validate_pptx(output_path)
     ok = not pptx_report.errors and not (args.strict and (pptx_report.warnings or content_report.warnings))
-    return _finish(ok, output_path, content_report, pptx_report, args.json)
+    extra_info = []
+    if regen_indices:
+        extra_info.append(f"regenerated_slides={[i+1 for i in regen_indices]}")
+    if args.thumbnails:
+        extra_info.append(f"thumbnails={len(thumb_paths)}")
+        if thumb_error:
+            extra_info.append(f"thumbnail_error={thumb_error}")
+    return _finish(ok, output_path, content_report, pptx_report, args.json, extra_info)
 
 
-def _finish(ok, output_path: Path, content_report, pptx_report, as_json: bool) -> int:
+def _finish(ok, output_path: Path, content_report, pptx_report, as_json: bool, extra_info: list[str] | None = None) -> int:
     errors = list(content_report.errors)
     warnings = list(content_report.warnings)
     info = list(content_report.info)
@@ -107,6 +202,8 @@ def _finish(ok, output_path: Path, content_report, pptx_report, as_json: bool) -
         errors.extend(pptx_report.errors)
         warnings.extend(pptx_report.warnings)
         info.extend(pptx_report.info)
+    if extra_info:
+        info.extend(extra_info)
     result = {
         "success": ok,
         "output": str(output_path),

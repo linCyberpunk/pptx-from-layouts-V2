@@ -124,6 +124,71 @@ class PptxRenderer:
         self._clear_sections(prs)
         prs.save(str(output_path))
 
+    def regenerate_slides(
+        self,
+        doc: DocumentModel,
+        plans: list[SlidePlan],
+        existing_pptx: Path,
+        output_path: Path,
+        slide_indices: list[int],
+    ) -> list[int]:
+        """Rebuild the output pptx, but only re-render the slides listed in slide_indices.
+
+        For slides NOT in slide_indices: their XML, rels, and media references are
+        copied verbatim from `existing_pptx` via zipfile-level operations so their
+        visual content is preserved bit-for-bit (no re-render drift).
+
+        For slides IN slide_indices: rendered fresh from the corresponding plan.
+
+        If `existing_pptx` doesn't exist, falls back to full render.
+        Returns the 0-based indices that were actually replaced.
+        """
+        import shutil
+        import zipfile
+        from tempfile import TemporaryDirectory
+
+        if not existing_pptx.exists():
+            self.render(doc, plans, output_path)
+            return list(range(len(plans)))
+
+        with TemporaryDirectory() as tmp:
+            tmp_dir = Path(tmp)
+            old_copy = tmp_dir / "old.pptx"
+            new_full = tmp_dir / "new.pptx"
+            shutil.copyfile(existing_pptx, old_copy)
+            self.render(doc, plans, new_full)
+
+            targets = sorted({i for i in slide_indices if 0 <= i < len(plans)})
+            if not targets:
+                shutil.copyfile(new_full, output_path)
+                return []
+
+            with zipfile.ZipFile(old_copy) as zold, zipfile.ZipFile(new_full) as znew:
+                old_slides = sorted(n for n in zold.namelist() if _is_slide_xml(n))
+                new_slides = sorted(n for n in znew.namelist() if _is_slide_xml(n))
+                if len(old_slides) != len(plans) or len(new_slides) != len(plans):
+                    shutil.copyfile(new_full, output_path)
+                    return list(range(len(plans)))
+
+                with zipfile.ZipFile(output_path, "w", zipfile.ZIP_DEFLATED) as zout:
+                    written: set[str] = set()
+                    for name in znew.namelist():
+                        if name in written:
+                            continue
+                        if _is_slide_xml(name):
+                            idx = _slide_xml_index(name) - 1
+                            source = znew if idx in targets else zold
+                            zout.writestr(name, source.read(name))
+                        elif _is_slide_rels(name):
+                            idx = _slide_xml_index(name) - 1
+                            source = znew if idx in targets else zold
+                            zout.writestr(name, source.read(name))
+                        else:
+                            zout.writestr(name, znew.read(name))
+                        written.add(name)
+
+            return targets
+
     def _load_config(self, config_path: Path | None) -> dict:
         if config_path and config_path.exists():
             return json.loads(config_path.read_text(encoding="utf-8-sig"))
@@ -917,3 +982,20 @@ class PptxRenderer:
             parent = node.getparent()
             if parent is not None:
                 parent.remove(node)
+
+
+_SLIDE_XML_RE = re.compile(r"^ppt/slides/slide(\d+)\.xml$")
+_SLIDE_RELS_RE = re.compile(r"^ppt/slides/_rels/slide(\d+)\.xml\.rels$")
+
+
+def _is_slide_xml(name: str) -> bool:
+    return bool(_SLIDE_XML_RE.match(name))
+
+
+def _is_slide_rels(name: str) -> bool:
+    return bool(_SLIDE_RELS_RE.match(name))
+
+
+def _slide_xml_index(name: str) -> int:
+    m = _SLIDE_XML_RE.match(name) or _SLIDE_RELS_RE.match(name)
+    return int(m.group(1)) if m else 0
