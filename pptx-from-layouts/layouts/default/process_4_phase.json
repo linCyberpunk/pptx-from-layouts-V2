@@ -1,0 +1,15 @@
+{
+  "layout_id": "process_4_phase",
+  "kind": "process",
+  "description": "Four phase process",
+  "intents": ["process_flow", "root_cause"],
+  "page_size": {"w": 13.333, "h": 7.5},
+  "slots": {
+    "title": {"x": 0.72, "y": 0.48, "w": 10.7, "h": 0.62},
+    "card_1": {"x": 0.82, "y": 2.05, "w": 2.75, "h": 3.65},
+    "card_2": {"x": 3.72, "y": 2.05, "w": 2.75, "h": 3.65},
+    "card_3": {"x": 6.62, "y": 2.05, "w": 2.75, "h": 3.65},
+    "card_4": {"x": 9.52, "y": 2.05, "w": 2.75, "h": 3.65}
+  },
+  "rules": {"max_cards": 4, "title_font_size": 22}
+}

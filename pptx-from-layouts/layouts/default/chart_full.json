@@ -1,0 +1,12 @@
+{
+  "layout_id": "chart_full",
+  "kind": "chart",
+  "description": "Full-width chart",
+  "intents": ["data_chart"],
+  "page_size": {"w": 13.333, "h": 7.5},
+  "slots": {
+    "title": {"x": 0.72, "y": 0.48, "w": 10.7, "h": 0.62},
+    "chart": {"x": 0.98, "y": 1.78, "w": 11.35, "h": 4.58}
+  },
+  "rules": {"title_font_size": 22}
+}

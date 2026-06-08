@@ -4,132 +4,154 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Repository Layout
 
-This repo is a **Hermes skill** named `pptx-from-layouts` — a Python CLI toolkit that generates PowerPoint decks from Markdown outlines. All code lives inside the nested `pptx-from-layouts/` subdirectory; the outer directory only wraps the skill bundle. Always `cd pptx-from-layouts/` before running scripts.
+This repo is a **Hermes skill** named `pptx-from-layouts` — a Python CLI toolkit that generates editable enterprise PowerPoint decks from Markdown outlines (with planned JSON/Excel/image inputs). All code lives inside the nested `pptx-from-layouts/` subdirectory; the outer directory only wraps the skill bundle. **Always `cd pptx-from-layouts/` before running scripts.**
 
-The skill is **template-centric**: every deck is generated against a `.pptx` template plus a JSON config that describes its layouts, theme, and asset paths. The primary template is `templates/template1.pptx`; alternate enterprise templates (`enterprise-blue-20260530`, `tech-blue-3042`, `chuxin-zhiqixinpian-v1`) live alongside it with matching `-config.json` files.
+The skill is **template-centric**: every deck is generated against a `.pptx` template plus a JSON config that describes its theme, layout mappings, and asset paths. Three style packs ship in [templates/](pptx-from-layouts/templates/), each kept as a complete group (`*.pptx`, `*-config.json`, `*-profile.json`, `*-digest.json`, `*-backgrounds/`):
+
+- `enterprise-blue-20260530` — **default**, for enterprise reporting.
+- `tech-blue-3042` — technology and architecture reports.
+- `chuxin-zhiqixinpian-v1` — brand narrative and strategic reports.
+
+`template1.pptx` and the old `auto_beautify_layout.py`/`ingest.py`/`generate_pptx.py`/`quality_check.py` pipeline have been **removed**. Do not reintroduce them. All rendering goes through the gamma pipeline in [lib/gamma_pptx/](pptx-from-layouts/lib/gamma_pptx/).
 
 ## Common Commands
 
-All commands assume `pptx-from-layouts/` as cwd. On Windows use `py` instead of `python` — the bare `python` command is a Windows Store placeholder and will exit 49.
+All commands assume `pptx-from-layouts/` as cwd. On Windows use `py` instead of `python` — the bare `python` command is a Windows Store placeholder and will hang or exit 49.
 
 ```bash
-# Install deps
+# Install deps (now includes pypdfium2 for thumbnail rasterization)
 pip install -r requirements.txt
 
-# Generate a deck (auto-uses assets/template1/template1.config.json if present)
-py scripts/generate.py outline.md -o output.pptx --validate
+# Generate with default template
+py scripts/generate.py outline.md -o output.pptx --verbose
 
-# Use a different template
+# Use a different style pack
 py scripts/generate.py outline.md -o output.pptx \
-    --template templates/enterprise-blue-20260530.pptx \
-    --config templates/enterprise-blue-20260530-config.json
+    --template templates/tech-blue-3042.pptx \
+    --config templates/tech-blue-3042-config.json
 
-# Two-stage debugging: outline → layout JSON, then JSON → pptx
-py scripts/generate.py outline.md --layout-only -o layout.json
-py scripts/generate.py layout.json -o output.pptx --from-layout
+# Visual style variants (merge override on top of template theme)
+py scripts/generate.py outline.md -o out.pptx --variant minimal   # white bg, thin lines
+py scripts/generate.py outline.md -o out.pptx --variant bold       # high-contrast orange
 
-# Quality check only (no generation)
-py scripts/quality_check.py output.pptx --template templates/template1.pptx
+# Dump intermediate artifacts for debugging
+py scripts/generate.py outline.md -o out.pptx \
+    --content-model model.json --layout-plan plan.json
 
-# Edit an existing deck in place (text replace, slide reorder, etc.)
-py scripts/edit.py deck.pptx --replace "old=new"
+# Cache-aware regeneration (skip render when slide signatures unchanged)
+py scripts/generate.py outline.md -o out.pptx --auto-cache
 
-# Re-extract template assets after replacing template1.pptx
-py scripts/extract_template_assets.py \
-    --template templates/template1.pptx \
-    --output assets/template1 --force
+# Standalone validate
+py scripts/validate.py output.pptx
 
-# Self-test
-./scripts/hermes_self_test.sh        # Linux
-./scripts/hermes_self_test.ps1       # Windows
+# Self-tests (use PYTHON=py on Windows bash; ps1 handles Store-stub detection itself)
+PYTHON=py bash scripts/hermes_self_test.sh
+.\scripts\hermes_self_test.ps1
+
+# Pytest suite (21 tests, ~4s)
+py -m pytest tests/ -x
 ```
 
-There is no test suite or linter configured. Validation of changes is done by regenerating a deck and inspecting the quality_check report.
+Note: `scripts/generate.py` is now a thin wrapper that shells out to [scripts/gamma_generate.py](pptx-from-layouts/scripts/gamma_generate.py) — they accept the same flags.
 
-## Architecture: The Three-Stage Pipeline
+## Architecture: The Four-Stage Gamma Pipeline
 
-[scripts/generate.py](pptx-from-layouts/scripts/generate.py) is a thin orchestrator that shells out to three stages. Understanding this flow is essential before editing any rendering logic:
+[scripts/gamma_generate.py](pptx-from-layouts/scripts/gamma_generate.py) orchestrates four stages, all in-process (no sub-shelling):
 
 ```
-outline.md ──► ingest.py ──► layout_plan.json ──► generate_pptx.py ──► output.pptx ──► quality_check.py
+input.md ──► load_document ──► ContentDoc
+         ──► plan_document  ──► [SlidePlan, ...]
+         ──► PptxRenderer.render ──► output.pptx
+         ──► validate_pptx ──► QualityReport
 ```
 
-**Stage 1 — [scripts/ingest.py](pptx-from-layouts/scripts/ingest.py)**: Parses Markdown using a state machine. Each slide is delimited by `# Slide N:` headers + `---` separators, with `**Visual: cards-3**` declaring the visual type. The parser normalizes visual type aliases (`normalize_visual_type`), infers `content_type` (`framework_3col`, `comparison`, `hero`, etc.), then uses the config's `content_type_routing` to assign a `layout_index`. Output is `layout_plan.json`.
+| Stage | Module | Responsibility |
+|---|---|---|
+| 1. Content | [lib/gamma_pptx/markdown.py](pptx-from-layouts/lib/gamma_pptx/markdown.py) + [model.py](pptx-from-layouts/lib/gamma_pptx/model.py) | Parse Markdown → `ContentDoc(slides=[SlideModel])`. Each SlideModel carries `title`, `body_blocks` (text/bullets/metrics/cards/chart/table/image), explicit `visual` (or `"auto"`). |
+| 2. Layout | [lib/gamma_pptx/planner.py](pptx-from-layouts/lib/gamma_pptx/planner.py) | When `visual == "auto"`, infer `layout_kind` from block composition (chart → `chart-bar`, ≥3 metrics → `kpi-dashboard`, N Column blocks → `cards-N`, etc.). Routes to a background category and selects assets. |
+| 3. Render | [lib/gamma_pptx/renderer.py](pptx-from-layouts/lib/gamma_pptx/renderer.py) | Opens template, strips inherited slides/sections, then per plan calls `_render_<kind>` to draw native python-pptx text/chart/table/image. Theme dict is merged from `config['auto_beautify']['theme']` + variant overrides. |
+| 4. Quality | [lib/gamma_pptx/quality.py](pptx-from-layouts/lib/gamma_pptx/quality.py) | Checks overlap, out-of-bounds, missing rels, orphan sections. Returns 0–100 score. Full-slide background pictures are excluded from density math. |
 
-**Stage 2 — [scripts/generate_pptx.py](pptx-from-layouts/scripts/generate_pptx.py)**: Opens the template `.pptx` and walks each slide. The critical fork is at line ~5291: `should_auto_beautify(slide_data, placeholders, template_config)` decides whether to fill the template's native placeholders OR to invoke the auto-beautify engine. Native rendering also runs through `content_fitter`/`content_splitter` which auto-shrink text and split overflowing slides into continuation pages (`--split-overflow`, on by default).
+### Critical invariants for editing the renderer
 
-**Stage 3 — [scripts/quality_check.py](pptx-from-layouts/scripts/quality_check.py)**: Loads the produced PPTX, checks text overflow vs. shape bounds, content density (shape area / slide area), layout-variety repetition, and emits a 0-100 Core Quality score. Note: density calculation **sums overlapping shape areas**, so reports of 150–270% density are normal for auto-beautified slides with layered backgrounds + cards and are not a real defect.
+- **Theme dict required keys**: `primary`, `accent`, `cyan`, `white`, `dark_text`, `muted`, `panel`, `bg`. Missing keys raise KeyError mid-render.
+- **Sections must stay removed** — `_strip_inherited_sections()` exists because templates ship with default sections that confuse PowerPoint's outline view.
+- **No hardcoded English decoration text** (no `FOCUS`/`PHASE`/`CURRENT`/`TARGET` chips). Output is Chinese-first by convention.
+- **Variants merge, not replace**: [variants.py](pptx-from-layouts/lib/gamma_pptx/variants.py) returns partial dicts that overlay on top of the template config theme; never assume the variant supplies every key.
 
-## The Auto-Beautify Engine ([lib/auto_beautify_layout.py](pptx-from-layouts/lib/auto_beautify_layout.py))
+## Template Config Contract
 
-This is where most visual quality work happens. It's a fallback renderer that ignores the template's placeholders entirely and draws everything from scratch using shapes + textboxes from `python-pptx`. Two entry points:
+A template config JSON has these sections used by the gamma pipeline (older fields like `content_type_routing` are vestigial and ignored):
 
-- `should_auto_beautify()` (line ~1081): returns True when `content_type` matches one of the framework/comparison/cards/timeline set, OR when the resolved layout has no body placeholder.
-- `render_auto_beautify()` (line ~1109): dispatches by `visual_type` / `content_type` to `_render_cover` / `_render_hero` / `_render_cards` / `_render_process` / `_render_comparison` / `_render_kpi_dashboard` / `_render_timeline` / `_render_table` / `_render_content`.
+1. **`brand`** — primary/secondary/accent colors + header/body fonts.
+2. **`auto_beautify.theme`** — the **load-bearing** color palette consumed by the renderer (see required keys above).
+3. **`auto_beautify.background_images`** — maps slide categories (`cover`/`section`/`content`/`cards`/`process`/`timeline`/`table`/`chart`/`kpi`/`action`/`risk`/`summary`/`closing`/`image`/`project`/`default`) to background image paths. Paths are resolved **relative to the config file's directory** first, then to the skill root.
+4. **`layout_mappings`** — semantic name → `{layout_index, layout_name}` in the master. Kept for reference; the renderer mostly draws from scratch on a blank layout.
 
-**Dark/light mode is determined per-slide by `_image_is_dark()`** — it samples a 32×32 grayscale downscale of the background image. If mean luminance < 128, `theme["_mode"] = "dark"` and text uses `theme["white"]`; otherwise `theme["dark_text"]`. This is the load-bearing mechanism that prevents black-text-on-dark-background failures. When adding new background images or theme keys, make sure both modes still produce readable text.
+**Naming convention**: each style pack's `background_images` directory **must match the template stem** (e.g. `tech-blue-3042.pptx` → `tech-blue-3042-backgrounds/`). The historic `3042-backgrounds/` was renamed for consistency.
 
-When editing this file, watch for:
-- Hardcoded English decorations (e.g. status chips like `FOCUS`/`PHASE`/`CURRENT`/`TARGET`) — the current direction is to remove these, since the user produces Chinese decks.
-- Theme dict access — required keys are `primary`, `accent`, `cyan`, `white`, `dark_text`, `muted`, `panel`, `panel_2`, `bg`, `bg_2`. Missing keys in a config will KeyError at render time.
+## Outline Format
 
-## Template Config Contract ([schemas/template_config.py](pptx-from-layouts/schemas/template_config.py))
-
-A template config JSON has four critical sections:
-
-1. **`brand`** — primary/secondary/accent colors + header/body fonts. Used by the native renderer.
-2. **`layout_mappings`** — semantic name (`title_cover`, `two_column`, `comparison`, etc.) → `{layout_index, layout_name}` in the template's master.
-3. **`content_type_routing`** — content kind from outline (`framework_3col`, `comparison`, `timeline`, ...) → semantic layout name above. Note: when auto-beautify takes over, this routing is largely cosmetic since the engine ignores placeholders, but it still determines which layout's geometry is selected.
-4. **`auto_beautify`** — the actually-load-bearing config for visual output:
-   - `enabled: true` is required for the engine to run at all.
-   - `theme` provides the color palette consumed by `_theme()`.
-   - `background_images` maps slide categories (`cover`/`section`/`content`/`cards`/`process`/`timeline`/`table`/`default`) to image paths.
-   - Paths can be relative to the config file OR to the skill root. `_resolve_bg_path()` tries both.
-
-Path resolution rules used by `generate.py`:
-- If `--template` is not given, `generate.py` reads `template_path` from the config (resolved relative to the config's directory), OR falls back to `<config_stem_without_-config>.pptx` next to the config, OR finally to `templates/template1.pptx`.
-
-## Outline Format ([rules/outline-format.md](pptx-from-layouts/rules/outline-format.md))
-
-Critical to get right — outlines that don't follow the exact format will collapse all content into one slide. Required structure:
+Critical to get right — outlines that don't follow the structure will collapse content. The parser supports both `---` separators and bare heading-based splits (verified by `test_markdown_splits_on_headings_without_hr`). `---` is recommended for clarity:
 
 ```markdown
-# Slide 1: 标题
-**Visual: hero-statement**
+# Slide 1: 核心指标看板
+**Visual: kpi-dashboard**
 
-正文段落或要点。
+可用性：99.96%
+平均响应时长：82ms
+告警闭环率：97.2%
+
 ---
 
-# Slide 2: 多列页
+# Slide 2: 趋势分析
+**Visual: chart-bar**
+
+[Chart]
+type: bar
+categories: [一月, 二月, 三月]
+- 本期: [120, 145, 168]
+- 上期: [98, 132, 151]
+
+---
+
+# Slide 3: 多列分析
 **Visual: cards-3**
 
-[Column 1: 子标题]
-- 要点 1
-- 要点 2
+[Column 1: 稳定性]
+- 核心系统可用性 99.97%
 
-[Column 2: 子标题]
-- 要点 1
----
+[Column 2: 效率]
+- 工单闭环率 92.96%
+
+[Column 3: 风险]
+- 容量水位偏高
 ```
 
-The `---` separator finalizes each slide. `[Column N: title]` blocks define column data for multi-column visual types. Tables use standard Markdown table syntax under `**Visual: table**`.
+`**Visual:**` is **optional** — when omitted, the planner infers visual type from block composition. Explicit `**Visual:**` always wins. Supported visual types include `hero-statement`, `kpi-dashboard`, `cards-N` (N=2..6), `comparison-2`, `data-contrast`, `process-N-phase`, `timeline-horizontal`, `chart-bar`, `chart-line`, `chart-pie`, `table`, `image-right`, `image-full`.
 
-## Visual Type Conventions ([rules/visual-types.md](pptx-from-layouts/rules/visual-types.md))
+The integer `N` in `cards-N`/`process-N-phase`/`comparison-N` must match the number of `[Column N: ...]` blocks.
 
-Decision order when picking a visual type for a slide:
-1. Sequence/phases → `process-N-phase`
-2. Side-by-side comparison → `comparison-N`
-3. Parallel modules → `cards-N`
-4. Number tension → `data-contrast`
-5. One headline statement → `hero-statement`
-6. Tabular data → `table`
-7. KPI rollup → `kpi-dashboard` or `metric-cards`
-8. Default fallback → `bullets`
+## HTML Export & Thumbnails
 
-The integer `N` in `cards-N`/`process-N-phase`/`comparison-N` must match the number of `[Column N: ...]` blocks; mismatch produces a validation error in `quality_check.py`.
+`--export-html out.html` produces a self-contained HTML viewer (PNG thumbnails embedded as base64). The pipeline is **PPTX → PDF (LibreOffice headless) → per-page PNG (pypdfium2)** because `soffice --convert-to png` only exports the first slide.
+
+Two new dependencies:
+- **LibreOffice** (binary) — discovered via `$SOFFICE_BIN` / `$LIBREOFFICE_BIN` env vars, then PATH (`soffice`/`libreoffice`), then common install paths (`C:\Program Files\LibreOffice\...`).
+- **pypdfium2** (Python, in `requirements.txt`) — pure-Python PDFium binding, no poppler needed.
+
+Local LibreOffice install (no admin) lives at `tools/LibreOffice/program/soffice.exe` — export `SOFFICE_BIN` to point at it if not on PATH. The `tools/` directory should remain `.gitignore`d (~700 MB).
+
+If LibreOffice is unavailable, `--export-html` still produces HTML, but with no slide previews — the quality report includes a warning.
+
+## Caveats / Known Issues
+
+- **`--regenerate-slide N` currently rebuilds the whole deck** — the flag is accepted and the index list is reported, but local single-slide rewrite (`renderer.regenerate_slides`, [renderer.py:120](pptx-from-layouts/lib/gamma_pptx/renderer.py#L120)) is no longer wired into the CLI. Treat the flag as informational until restored.
+- **SKILL.md claims JSON/Excel/image inputs** — only Markdown is verified end-to-end today. Confirm via `load_document` before extending tests with these inputs.
+- **CLAUDE.md (this file) and SKILL.md (user-facing)** serve different audiences. Keep SKILL.md focused on what a calling agent needs; keep this file focused on internal architecture.
 
 ## Platform Notes
 
-- **Windows**: `python` is the Store stub — use `py` or full path to Python. Bash on Windows in this repo uses Unix paths (`/dev/null`, forward slashes).
-- **PYTHONPATH**: `generate.py` injects `skill_dir`, `skill_dir/lib`, `skill_dir/schemas`, `skill_dir/scripts` into PYTHONPATH before invoking sub-scripts. Standalone invocations of `ingest.py` / `generate_pptx.py` need the same setup or will fail to import `schemas.template_config` / `lib.auto_beautify_layout`.
-- **template1.pptx is ~84MB** (over GitHub's 50MB recommendation). Pushes will warn but succeed; LFS migration is not currently set up.
+- **Windows**: `python` is the Store stub — use `py` or full path. Bash on Windows in this repo uses Unix-style paths (`/dev/null`, forward slashes). `scripts/hermes_self_test.sh` needs `PYTHON=py` because its Python detection doesn't filter the WindowsApps stub (the `.ps1` version does).
+- **sys.path bootstrap**: `gamma_generate.py` inserts `<skill_dir>`, `<skill_dir>/lib`, `<skill_dir>/scripts` into `sys.path` so `from gamma_pptx import ...` resolves. Standalone scripts that import `gamma_pptx` must do the same — there is no `pip install -e .` setup.
+- **No linter configured**. Validate changes by running the pytest suite (`py -m pytest tests/`) plus regenerating one deck with `--verbose` and a `validate.py` pass.

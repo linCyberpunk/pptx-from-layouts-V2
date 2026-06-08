@@ -10,123 +10,58 @@
   },
   "auto_beautify": {
     "enabled": true,
-    "force_for_generic_layouts": true,
-    "safe_margin_inches": 0.72,
-    "max_items_per_slide": 7,
     "theme": {
       "bg": "061A33",
       "bg_2": "0A2D57",
-      "panel": "0E3C70",
-      "panel_2": "0B2445",
+      "panel": "F4FAFF",
       "primary": "00A7FF",
       "cyan": "2DE2FF",
       "accent": "43C7FF",
-      "white": "FFFFFF",
-      "muted": "B9D8F7"
+      "muted": "B9D8F7",
+      "dark_text": "06213F"
     },
     "background_mode": "template_image",
+    "background": {
+      "use_template_images": true,
+      "hero_overlay_transparency": 22,
+      "content_overlay_transparency": 96,
+      "title_band_transparency": 8,
+      "title_band_fill": "FFFFFF",
+      "title_band_line": "BFE9FF",
+      "title_text_color": "06213F",
+      "top_bar_height": 0.08
+    },
     "background_images": {
-      "cover": "3042-backgrounds/cover.jpg",
-      "closing": "3042-backgrounds/cover.jpg",
-      "section": "3042-backgrounds/section.jpg",
-      "content": "3042-backgrounds/content.jpg",
-      "cards": "3042-backgrounds/content.jpg",
-      "process": "3042-backgrounds/content.jpg",
-      "timeline": "3042-backgrounds/content.jpg",
-      "table": "3042-backgrounds/table.jpg",
-      "default": "3042-backgrounds/content.jpg"
-    },
-    "split_overflow_default": true,
-    "max_cards_per_slide": 5,
-    "max_bullets_per_card": 4,
-    "max_bullets_per_process_step": 3
-  },
-  "layout_mappings": {
-    "title_cover": {
-      "layout_index": 0,
-      "layout_name": "标题幻灯片",
-      "use_case": "Cover page; auto-beautify overlays 科技商务封面"
-    },
-    "title_centered": {
-      "layout_index": 2,
-      "layout_name": "节标题",
-      "use_case": "Hero/section/closing pages rendered by auto-beautify"
-    },
-    "content_centered": {
-      "layout_index": 1,
-      "layout_name": "标题和内容",
-      "use_case": "Generic content rendered by auto-beautify"
-    },
-    "content_with_image": {
-      "layout_index": 7,
-      "layout_name": "内容与标题",
-      "use_case": "Content + visual panel rendered by auto-beautify"
-    },
-    "story_card": {
-      "layout_index": 8,
-      "layout_name": "图片与标题",
-      "use_case": "Story/card fallback rendered by auto-beautify"
-    },
-    "column_2": {
-      "layout_index": 3,
-      "layout_name": "两栏内容",
-      "use_case": "2-column comparison/process rendered by auto-beautify"
-    },
-    "column_3": {
-      "layout_index": 1,
-      "layout_name": "标题和内容",
-      "use_case": "cards-3/process-3 rendered by auto-beautify"
-    },
-    "column_4": {
-      "layout_index": 1,
-      "layout_name": "标题和内容",
-      "use_case": "cards-4/process-4 rendered by auto-beautify"
-    },
-    "column_5": {
-      "layout_index": 1,
-      "layout_name": "标题和内容",
-      "use_case": "cards-5/process-5 rendered by auto-beautify"
-    },
-    "contact": {
-      "layout_index": 1,
-      "layout_name": "标题和内容",
-      "use_case": "Contact details"
-    },
-    "fallback": {
-      "layout_index": 1,
-      "layout_name": "标题和内容",
-      "use_case": "Automatic beautify fallback layout"
+      "cover": "tech-blue-3042-backgrounds/cover.jpg",
+      "closing": "tech-blue-3042-backgrounds/cover.jpg",
+      "section": "tech-blue-3042-backgrounds/section.jpg",
+      "summary": "tech-blue-3042-backgrounds/summary.jpg",
+      "kpi": "tech-blue-3042-backgrounds/kpi.jpg",
+      "content": "tech-blue-3042-backgrounds/content.jpg",
+      "cards": "tech-blue-3042-backgrounds/project.jpg",
+      "project": "tech-blue-3042-backgrounds/project.jpg",
+      "action": "tech-blue-3042-backgrounds/action.jpg",
+      "chart": "tech-blue-3042-backgrounds/chart.jpg",
+      "image": "tech-blue-3042-backgrounds/image.jpg",
+      "risk": "tech-blue-3042-backgrounds/risk.jpg",
+      "process": "tech-blue-3042-backgrounds/project.jpg",
+      "timeline": "tech-blue-3042-backgrounds/project.jpg",
+      "table": "tech-blue-3042-backgrounds/table.jpg",
+      "default": "tech-blue-3042-backgrounds/content.jpg"
     }
   },
-  "content_type_routing": {
-    "title_slide": "title_cover",
-    "section_divider": "title_centered",
-    "closing": "title_centered",
-    "thank_you": "title_centered",
-    "quote": "title_centered",
-    "contact": "contact",
-    "framework_2col": "column_2",
-    "framework_3col": "column_3",
-    "framework_4col": "column_4",
-    "framework_5col": "column_5",
-    "framework_cards": "column_4",
-    "comparison": "column_2",
-    "content": "content_with_image",
-    "deliverables": "content_with_image",
-    "timeline": "content_with_image",
-    "content_no_image": "content_centered",
-    "table": "content_centered",
-    "pricing": "content_centered",
-    "comparison_tables": "content_centered",
-    "table_with_image": "content_with_image",
-    "story_card": "story_card",
-    "grid_3x2_3body": "column_3",
-    "grid_3x2_6body": "column_3",
-    "grid_2x2_2body": "column_2",
-    "content_image_top_4body": "column_4"
+  "layout_mappings": {
+    "title_cover": {"layout_index": 0, "layout_name": "cover"},
+    "title_centered": {"layout_index": 2, "layout_name": "section"},
+    "content_centered": {"layout_index": 1, "layout_name": "content"},
+    "content_with_image": {"layout_index": 7, "layout_name": "visual"},
+    "story_card": {"layout_index": 8, "layout_name": "story"},
+    "column_2": {"layout_index": 3, "layout_name": "two-column"},
+    "column_3": {"layout_index": 1, "layout_name": "content"},
+    "column_4": {"layout_index": 1, "layout_name": "content"},
+    "column_5": {"layout_index": 1, "layout_name": "content"},
+    "contact": {"layout_index": 1, "layout_name": "content"},
+    "fallback": {"layout_index": 1, "layout_name": "content"}
   },
-  "requires_branding_slide": false,
-  "branding_layout_index": null,
-  "fallback_layout_index": 1,
-  "fallback_layout_name": "标题和内容"
+  "fallback_layout_index": 1
 }

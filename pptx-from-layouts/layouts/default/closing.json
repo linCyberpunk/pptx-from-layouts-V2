@@ -1,0 +1,12 @@
+{
+  "layout_id": "closing",
+  "kind": "hero",
+  "description": "Closing slide",
+  "intents": ["closing", "conclusion"],
+  "page_size": {"w": 13.333, "h": 7.5},
+  "slots": {
+    "title": {"x": 1.05, "y": 2.20, "w": 10.8, "h": 0.9},
+    "body": {"x": 1.10, "y": 3.35, "w": 9.8, "h": 1.1}
+  },
+  "rules": {"title_font_size": 30, "body_font_size": 18}
+}

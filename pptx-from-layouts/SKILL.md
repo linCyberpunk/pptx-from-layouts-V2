@@ -1,225 +1,107 @@
 ---
 name: pptx-from-layouts
-description: 根据 Markdown 大纲，基于本地企业 PPT 模板包生成、编辑、校验企业 PPT/PPTX。
-version: 1.4.0
-platforms: [linux, windows]
-metadata:
-  hermes:
-    tags: [pptx, powerpoint, presentation, template, enterprise, chinese]
-    category: productivity
-    requires_toolsets: [terminal]
+description: Generate, validate, visually lint, and repair editable enterprise PowerPoint reports from Markdown, JSON, Excel, images, raw materials, DeckPlan JSON, or SlideIR JSON using local PPTX template packs and deterministic rendering.
 ---
 
 # PPTX From Layouts
 
-当前 skill 保留三套完整模板包，按风格分类：
-
-- `enterprise-blue-20260530`: 企业汇报、运营周报、KPI 看板、风险治理。默认模板。
-- `tech-blue-3042`: 技术方案、平台建设、AI、云与监控架构。
-- `chuxin-zhiqixinpian-v1`: 品牌叙事、战略规划、年度总结、成果展示。
-
-每套模板都保留 PPTX、config、profile、digest、backgrounds，不再使用 `template1`。
-
-核心策略是 Gamma-like + PowerPoint-native：
+Use this skill when the user asks to generate, beautify, validate, repair, or iterate an enterprise PPTX report. The default path is local and deterministic:
 
 ```text
-Input Markdown/JSON/images
-  -> Content Planner
+Input material / Markdown / JSON / Excel / image
+  -> optional DeckPlan
   -> Content Model
-  -> Layout Planner
+  -> Layout Plan
+  -> optional SlideIR
   -> PPTX Renderer
-  -> Quality Gate
+  -> structural quality gate
+  -> optional visual lint and repair
 ```
 
-内容先被拆成 cards、metrics、charts、tables、images，再渲染成可编辑 PowerPoint 原生对象。旧 `ingest.py + generate_pptx.py` 链路保留为 `--engine legacy` fallback（旧 `--legacy` 仍兼容）。
+## Main Commands
 
-## AI 驱动的 outline 生成（推荐流程）
-
-当用户给出"主题/需求/原始数据"而非现成 outline 时，主 agent 应：
-
-1. 加载 prompt 模板：
-   - `prompts/outline-generation.md`（system prompt）
-   - `prompts/visual-type-decision.md`（visual_type 决策表）
-2. 调用内置 LLM 生成符合 outline 格式的 Markdown
-3. 写入临时文件并调用本 skill 渲染
-
-伪代码：
-
-```python
-system_prompt = open("prompts/outline-generation.md").read()
-visual_decision = open("prompts/visual-type-decision.md").read()
-outline_md = llm.invoke(
-    system=f"{system_prompt}\n\n# 视觉类型决策详表\n\n{visual_decision}",
-    user=user_topic,
-)
-Path("/tmp/outline.md").write_text(outline_md, encoding="utf-8")
-subprocess.run(["py", "scripts/generate.py", "/tmp/outline.md", "-o", "out.pptx", "--validate"])
-```
-
-如 LLM 输出含 ``` 代码围栏，应先剥离再写入；如 generate.py 报错，把 stderr 中的 ParseIssue 行号反馈给 LLM 修复。
-
-## 生成 PPTX
-
-默认使用 `enterprise-blue-20260530`：
+Fast path from structured Markdown:
 
 ```bash
-python3 scripts/generate.py outline.md \
-  -o output.pptx \
-  --validate
+python scripts/generate.py input.md -o output.pptx --verbose
+python scripts/validate.py output.pptx
 ```
 
-显式选择技术蓝模板：
+Raw material to auditable DeckPlan:
 
 ```bash
-python3 scripts/generate.py outline.md \
-  -o output.pptx \
-  --template templates/tech-blue-3042.pptx \
-  --config templates/tech-blue-3042-config.json \
-  --validate
+python scripts/plan.py input.txt --out deck_plan.json --audience executive --slides 12 --mock
+python scripts/generate.py input.txt -o output.pptx --llm-plan --audience executive --slides 12 --emit-deck-plan deck_plan.json
 ```
 
-显式选择品牌叙事模板：
+Render from intermediate artifacts:
 
 ```bash
-python3 scripts/generate.py outline.md \
-  -o output.pptx \
-  --template templates/chuxin-zhiqixinpian-v1.pptx \
-  --config templates/chuxin-zhiqixinpian-v1-config.json \
-  --validate
+python scripts/generate.py deck_plan.json -o output.pptx --from-deck-plan
+python scripts/generate.py input.md -o output.pptx --emit-ir slide_ir.json --use-ir
+python scripts/generate.py slide_ir.json -o output.pptx --from-ir
 ```
 
-Windows PowerShell：
-
-```powershell
-py scripts\generate.py .\outline.md `
-  -o .\output.pptx `
-  --validate
-```
-
-## 视觉类型
-
-### 自动推断（推荐）
-
-从 P1a 起，`**Visual:**` 标记已变为**可选**。planner 会根据 slide 内容自动推断最合适的版式：
-
-- 含 `[Chart]` → `chart-bar`
-- 含 `| 表格` → `table`
-- 含 `[Column N: …]`（2-6 个）→ `cards-N`
-- 含 ≥3 个 `指标名：数值` 格式 → `kpi-dashboard`
-- 首页 → `hero-statement`
-- 含要点列表 → `bullets`
-- 含段落文本 → `hero-statement`
-
-仍可手动指定 `**Visual:**` 覆盖推断结果。
-
-### 手动指定
-
-在 Markdown 大纲中使用 `**Visual: type-name**` 声明视觉类型，优先级高于自动推断。
-
-| 类型 | 场景 |
-|---|---|
-| `hero-statement` | 封面、章节页、核心观点 |
-| `kpi-dashboard` | 核心指标看板 |
-| `metric-cards` | 指标摘要、管理层摘要 |
-| `cards-N` | 并列模块、风险、发现、能力项 |
-| `process-N-phase` | 阶段、流程、实施路径 |
-| `comparison-N` | 方案对比、现状与目标对比 |
-| `timeline-horizontal` | 时间计划、里程碑 |
-| `table` | 明细数据表 |
-| `bullets` | 普通要点页 |
-
-## 原生图表和图片
-
-图表使用 PowerPoint 原生 chart，可编辑：
-
-```md
-**Visual: chart-bar**
-
-[Chart]
-type: bar
-title: 最近两周事件数量
-categories: [P1, P2, P3]
-- 上周: [1, 3, 8]
-- 本周: [0, 1, 6]
-```
-
-外部图片使用 `[Image: path]`，路径会被质量门禁校验：
-
-```md
-[Image: ./images/architecture.png]
-role: right
-caption: 核心系统架构
-```
-
-## 模板包约束
-
-- 模板包必须成组保留：PPTX、config、profile、digest、backgrounds。
-- 默认模板是 `enterprise-blue-20260530`。
-- 新模板应按风格命名并放在 `templates/` 下，不要新增 `template1`。
-- 背景素材只作为全页底图，内容层统一放在安全区内。
-- motif 和图标只放入预设角标、卡片图标、页脚装饰等槽位。
-
-## 校验
+Visual lint and repair:
 
 ```bash
-python3 scripts/validate.py output.pptx \
-  --template templates/enterprise-blue-20260530.pptx
+python scripts/visual_lint.py output.pptx --out visual_report.json --render-dir render/
+python scripts/generate.py input.md -o output.pptx --use-ir --visual-lint --visual-report visual_report.json --auto-repair
+python scripts/repair.py output.pptx --ir slide_ir.json --report visual_report.json --out output_fixed.pptx
 ```
 
-生成后至少检查：
-
-- validation 是否为 0 errors、0 warnings。
-- 文本框是否重叠。
-- 页面是否引用对应模板包的 backgrounds 或 PPTX 内置素材。
-
-## 自测
-
-Linux / Hermes：
+Analyze a new template:
 
 ```bash
-scripts/hermes_self_test.sh
+python scripts/analyze_template.py templates/company.pptx --out-dir templates/company_profile
 ```
 
-Windows PowerShell：
+## Inputs
 
-```powershell
-.\scripts\hermes_self_test.ps1
-```
+Supported source formats:
 
-## 高级用法（gamma 引擎专有）
+- Markdown outline with optional `**Visual:**`, `[Chart]`, `[Image: path]`, Markdown tables, and `[Column N: title]` cards.
+- JSON `DocumentModel`.
+- JSON `DeckPlan` with `--from-deck-plan`.
+- JSON `SlideIR` with `--from-ir`.
+- Excel workbooks converted into tables or simple charts.
+- Image files converted into image slides.
 
-### 单页重生成
+## Templates And Assets
 
-只重画第 N 页，其它页从上次产物保留原状：
+Keep complete named style packs in `templates/`:
 
-```bash
-py scripts/gamma_generate.py outline.md -o out.pptx --regenerate-slide 3
-py scripts/gamma_generate.py outline.md -o out.pptx --regenerate-slide 1,3,5-7
-```
+- `enterprise-blue-20260530`: default enterprise reporting template.
+- `tech-blue-3042`: technology and architecture reports.
+- `chuxin-zhiqixinpian-v1`: brand narrative and strategic reports.
 
-或让 cache 自动检测内容变化：
+Do not reintroduce `template1`. Each style pack should keep `pptx`, `config`, `profile`, `digest`, and `backgrounds`.
 
-```bash
-py scripts/gamma_generate.py outline.md -o out.pptx --auto-cache
-```
+Background pictures belong beside their style pack as `templates/<style-name>-backgrounds/*.jpg`. Reference them from the same style config under `auto_beautify.background_images`; paths are relative to `templates/`.
 
-### HTML 分享链接
+Local reusable elements live in `assets/`:
 
-生成 self-contained HTML 浏览器（缩略图 base64 内嵌，需 LibreOffice）：
+- `assets/icons/` and `assets/motifs/` keep editable SVG sources.
+- `assets/raster/` keeps PNG runtime assets inserted into PPTX.
+- `assets/manifest.json` maps business semantics to assets.
 
-```bash
-py scripts/gamma_generate.py outline.md -o out.pptx --export-html out.html
-```
+Layout definitions live in `layouts/default/*.json`; renderer coordinates should migrate there rather than being added as new hard-coded Python layout logic.
 
-### 视觉风格切换
+## Safety
 
-```bash
-py scripts/gamma_generate.py outline.md -o default.pptx --variant default
-py scripts/gamma_generate.py outline.md -o minimal.pptx --variant minimal
-py scripts/gamma_generate.py outline.md -o bold.pptx --variant bold
-```
+- Default behavior does not browse the web or download external images.
+- Do not silently truncate business-critical text. If truncation is unavoidable, emit diagnostics or warnings.
+- Keep user-provided images, templates, and outputs within user-requested paths.
+- If LibreOffice or PDF rendering tools are unavailable, visual lint should warn and fall back to structural validation.
+- LLM planning must output DeckPlan-like structure only; do not let LLM decide coordinates, font sizes, or colors.
 
-- `default` — 沿用模板既有调色板
-- `minimal` — 纯白背景，细线条
-- `bold` — 高饱和度橙色重点，强对比
+## Quality Rules
+
+Run `scripts/validate.py` after generation. A deck should have:
+
+- no inherited template sections;
+- no missing image/chart/table relationships;
+- no meaningful text overlap;
+- no text outside slide bounds;
+- full-slide background pictures ignored by density and overlap checks.
 

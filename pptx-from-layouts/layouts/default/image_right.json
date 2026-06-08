@@ -1,0 +1,13 @@
+{
+  "layout_id": "image_right",
+  "kind": "image",
+  "description": "Text with right image",
+  "intents": ["architecture"],
+  "page_size": {"w": 13.333, "h": 7.5},
+  "slots": {
+    "title": {"x": 0.72, "y": 0.48, "w": 10.7, "h": 0.62},
+    "body": {"x": 0.95, "y": 1.72, "w": 5.15, "h": 4.65},
+    "image": {"x": 6.64, "y": 1.82, "w": 5.70, "h": 4.45}
+  },
+  "rules": {"title_font_size": 22, "body_font_size": 11}
+}

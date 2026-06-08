@@ -1,0 +1,16 @@
+{
+  "layout_id": "timeline_horizontal",
+  "kind": "timeline",
+  "description": "Horizontal timeline",
+  "intents": ["timeline", "roadmap"],
+  "page_size": {"w": 13.333, "h": 7.5},
+  "slots": {
+    "title": {"x": 0.72, "y": 0.48, "w": 10.7, "h": 0.62},
+    "card_1": {"x": 0.80, "y": 3.15, "w": 2.10, "h": 2.20},
+    "card_2": {"x": 3.05, "y": 3.15, "w": 2.10, "h": 2.20},
+    "card_3": {"x": 5.30, "y": 3.15, "w": 2.10, "h": 2.20},
+    "card_4": {"x": 7.55, "y": 3.15, "w": 2.10, "h": 2.20},
+    "card_5": {"x": 9.80, "y": 3.15, "w": 2.10, "h": 2.20}
+  },
+  "rules": {"max_cards": 5, "title_font_size": 22}
+}

@@ -1,0 +1,12 @@
+{
+  "layout_id": "cover_hero",
+  "kind": "hero",
+  "description": "Cover slide with a large statement",
+  "intents": ["cover"],
+  "page_size": {"w": 13.333, "h": 7.5},
+  "slots": {
+    "title": {"x": 1.08, "y": 1.18, "w": 10.5, "h": 0.95},
+    "body": {"x": 1.10, "y": 2.52, "w": 9.9, "h": 1.30}
+  },
+  "rules": {"title_font_size": 32, "body_font_size": 23, "max_body_chars": 120}
+}

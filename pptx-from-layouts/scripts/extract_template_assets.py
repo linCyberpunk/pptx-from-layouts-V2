@@ -1,10 +1,8 @@
 #!/usr/bin/env python3
-"""Extract reusable local assets from the active PowerPoint template.
+"""Extract reusable local assets from a PowerPoint template pack.
 
-The skill treats ``templates/template1.pptx`` as the source of truth.  This
-script unpacks embedded media, profiles example slides, creates lightweight SVG
-motifs from non-text vector shapes, and writes a template-specific config that
-the generation pipeline can use by default.
+This script unpacks embedded media, profiles example slides, creates lightweight
+SVG motifs from non-text vector shapes, and writes a template-specific config.
 """
 
 from __future__ import annotations
@@ -244,7 +242,7 @@ def choose_backgrounds(media: list[dict], output: Path) -> dict[str, str]:
         if not backgrounds:
             break
         item = backgrounds[i % len(backgrounds)]
-        result[key] = f"assets/template1/{item['path']}"
+        result[key] = item["path"]
     return result
 
 
@@ -256,7 +254,7 @@ def write_config(template: Path, output: Path, media: list[dict]) -> dict:
     backgrounds = choose_backgrounds(media, output)
     config_dir = output.resolve()
     config = {
-        "template_name": "template1-extracted",
+        "template_name": output.name,
         "template_path": rel_from_config(template, config_dir),
         "brand": {
             "primary_color": "4776D0",
@@ -300,7 +298,7 @@ def write_config(template: Path, output: Path, media: list[dict]) -> dict:
         "fallback_layout_name": "title-content",
         "auto_beautify": {
             "enabled": True,
-            "source": "assets/template1",
+            "source": rel_from_config(output, config_dir),
             "background_mode": "template_image",
             "background_images": backgrounds,
             "theme": {
@@ -315,7 +313,7 @@ def write_config(template: Path, output: Path, media: list[dict]) -> dict:
             },
         },
     }
-    path = output / "template1.config.json"
+    path = output / f"{output.name}-config.json"
     path.write_text(json.dumps(config, ensure_ascii=False, indent=2), encoding="utf-8")
     return config
 
@@ -347,9 +345,9 @@ def write_contact_sheet(media: list[dict], output: Path) -> None:
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Extract reusable assets from template1.pptx")
-    parser.add_argument("--template", default="templates/template1.pptx")
-    parser.add_argument("--output", default="assets/template1")
+    parser = argparse.ArgumentParser(description="Extract reusable assets from a PowerPoint template")
+    parser.add_argument("--template", default="templates/enterprise-blue-20260530.pptx")
+    parser.add_argument("--output", default="templates/enterprise-blue-20260530-assets")
     parser.add_argument("--force", action="store_true", help="Replace the existing output directory")
     args = parser.parse_args()
 
@@ -369,7 +367,7 @@ def main() -> None:
     template_sha1 = hashlib.sha1(template.read_bytes()).hexdigest()
 
     manifest = {
-        "name": "template1-extracted-assets",
+        "name": f"{output.name}-assets",
         "source_template": str(template),
         "source_template_sha1": template_sha1,
         "extracted_at": datetime.now(timezone.utc).isoformat(),
@@ -386,7 +384,7 @@ def main() -> None:
         "output": str(output),
         "media_count": len(media),
         "motif_count": manifest["motif_count"],
-        "config": str(output / "template1.config.json"),
+        "config": str(output / f"{output.name}-config.json"),
         "backgrounds": len(config["auto_beautify"]["background_images"]),
     }, ensure_ascii=False, indent=2))
 

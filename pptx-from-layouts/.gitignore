@@ -1,0 +1,11 @@
+.cache/
+.pytest_cache/
+__pycache__/
+*.pyc
+~$*.pptx
+p2_test*
+variant_review/
+examples/*.pptx
+examples/*.model.json
+examples/*.plan.json
+*.tmp

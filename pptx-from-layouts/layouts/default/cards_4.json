@@ -1,0 +1,17 @@
+{
+  "layout_id": "cards_4",
+  "kind": "cards",
+  "description": "2x2 cards layout for key points",
+  "intents": ["key_points", "problem_analysis"],
+  "page_size": {"w": 13.333, "h": 7.5},
+  "safe_margin": {"left": 0.65, "right": 0.65, "top": 0.45, "bottom": 0.45},
+  "slots": {
+    "title": {"x": 0.72, "y": 0.48, "w": 10.7, "h": 0.62},
+    "subtitle": {"x": 0.72, "y": 1.10, "w": 10.7, "h": 0.35},
+    "card_1": {"x": 0.74, "y": 1.58, "w": 5.75, "h": 2.25},
+    "card_2": {"x": 6.84, "y": 1.58, "w": 5.75, "h": 2.25},
+    "card_3": {"x": 0.74, "y": 4.10, "w": 5.75, "h": 2.25},
+    "card_4": {"x": 6.84, "y": 4.10, "w": 5.75, "h": 2.25}
+  },
+  "rules": {"max_cards": 4, "max_title_chars": 30, "max_body_chars_per_card": 64, "min_font_size": 10, "preferred_font_size": 13}
+}

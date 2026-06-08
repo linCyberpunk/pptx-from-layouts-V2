@@ -1,0 +1,17 @@
+{
+  "layout_id": "metrics_6",
+  "kind": "metrics",
+  "description": "Six KPI cards",
+  "intents": ["metrics_dashboard"],
+  "page_size": {"w": 13.333, "h": 7.5},
+  "slots": {
+    "title": {"x": 0.72, "y": 0.48, "w": 10.7, "h": 0.62},
+    "metric_1": {"x": 0.74, "y": 1.50, "w": 3.75, "h": 2.18},
+    "metric_2": {"x": 4.80, "y": 1.50, "w": 3.75, "h": 2.18},
+    "metric_3": {"x": 8.86, "y": 1.50, "w": 3.75, "h": 2.18},
+    "metric_4": {"x": 0.74, "y": 4.05, "w": 3.75, "h": 2.18},
+    "metric_5": {"x": 4.80, "y": 4.05, "w": 3.75, "h": 2.18},
+    "metric_6": {"x": 8.86, "y": 4.05, "w": 3.75, "h": 2.18}
+  },
+  "rules": {"max_metrics": 6, "title_font_size": 22}
+}

@@ -1,0 +1,12 @@
+{
+  "layout_id": "table_report",
+  "kind": "table",
+  "description": "Report table",
+  "intents": ["table_report"],
+  "page_size": {"w": 13.333, "h": 7.5},
+  "slots": {
+    "title": {"x": 0.72, "y": 0.48, "w": 10.7, "h": 0.62},
+    "table": {"x": 0.98, "y": 1.95, "w": 11.38, "h": 4.35}
+  },
+  "rules": {"title_font_size": 22}
+}

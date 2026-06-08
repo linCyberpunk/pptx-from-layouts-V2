@@ -1,0 +1,14 @@
+{
+  "layout_id": "executive_summary_3",
+  "kind": "cards",
+  "description": "Three executive summary cards",
+  "intents": ["executive_summary"],
+  "page_size": {"w": 13.333, "h": 7.5},
+  "slots": {
+    "title": {"x": 0.72, "y": 0.48, "w": 10.7, "h": 0.62},
+    "card_1": {"x": 0.74, "y": 1.72, "w": 3.75, "h": 4.55},
+    "card_2": {"x": 4.80, "y": 1.72, "w": 3.75, "h": 4.55},
+    "card_3": {"x": 8.86, "y": 1.72, "w": 3.75, "h": 4.55}
+  },
+  "rules": {"max_cards": 3, "title_font_size": 22, "card_title_size": 13}
+}

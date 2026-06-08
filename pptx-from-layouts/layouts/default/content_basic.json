@@ -1,0 +1,12 @@
+{
+  "layout_id": "content_basic",
+  "kind": "content",
+  "description": "Basic title and text layout",
+  "intents": ["key_points"],
+  "page_size": {"w": 13.333, "h": 7.5},
+  "slots": {
+    "title": {"x": 0.72, "y": 0.48, "w": 10.7, "h": 0.62},
+    "body": {"x": 0.92, "y": 1.58, "w": 11.45, "h": 4.85}
+  },
+  "rules": {"title_font_size": 22, "body_font_size": 13, "max_body_chars": 480}
+}

@@ -6,6 +6,19 @@ from typing import Any, Literal
 
 
 BlockType = Literal["text", "metric", "cards", "chart", "table", "image"]
+LayoutKind = Literal[
+    "hero",
+    "content",
+    "metrics",
+    "cards",
+    "comparison",
+    "process",
+    "timeline",
+    "contrast",
+    "chart",
+    "image",
+    "table",
+]
 
 
 @dataclass
@@ -13,6 +26,7 @@ class Metric:
     label: str
     value: str
     note: str = ""
+    status: str = "neutral"
 
 
 @dataclass
@@ -20,6 +34,7 @@ class Card:
     title: str
     bullets: list[str] = field(default_factory=list)
     metric: Metric | None = None
+    icon: str = ""
 
 
 @dataclass
@@ -77,7 +92,8 @@ class DocumentModel:
 @dataclass
 class SlidePlan:
     slide: SlideModel
-    layout_kind: str
+    layout_kind: LayoutKind
     background_kind: str
+    visual: str
+    assets: list[str] = field(default_factory=list)
     slots: dict[str, Any] = field(default_factory=dict)
-
